@@ -1,0 +1,208 @@
+POST http://localhost:8080/api/open/login
+Content-Type: application/json
+
+{
+  "account": "computer_admin",
+  "password": "computer_admin"
+}
+
+###
+//添加导员
+POST http://localhost:8080/api/college-admins/insert-teacher-to-broad
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzcwNTQxMDc2LCJleHAiOjE3NzA2Mjc0NzZ9.3euuZUVh9ysXtjKr3KuFeCkUz2ybGsSQmjs59mdO510
+Content-Type: application/json
+
+{
+  "name": "计算机类的导员1",
+  "account": "computer_teacher1",
+  "phone": "12345647898",
+  "teaAdmCollegeId": 1420975532120690688,
+  "broadId": 1423289839193903104
+}
+
+
+###
+//给大类添加分数规则
+POST http://localhost:8080/api/college-admins/insert-rule
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzY2MDQ1NTc4LCJleHAiOjE3NjYxMzE5Nzh9.oAD7dtcFl9oiIUe1jb0Xptn8m2oX70rxdUjXNAp4H_g
+Content-Type: application/json
+
+[
+  {
+    "name": "加权成绩",
+    "broadId": 1423289839193903104,
+    "description": "学生的加权成绩",
+    "proportion": 0.25
+  },
+  {
+    "name": "综合成绩",
+    "broadId": 1423289839193903104,
+    "description": "学生所有的综合加分的综合评定",
+    "proportion": 0.75
+  }
+]
+
+###
+//给大类添加指标点
+POST http://localhost:8080/api/college-admins/insert-node
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzcwODIzNTA2LCJleHAiOjE3NzA5MDk5MDZ9.pSHwOzsmdUaRu-kEtPUJUscajNrA9YL1Jycv97Wpxpc
+Content-Type: application/json
+
+{
+  "name": "测试2",
+  "parentId": 1471165543786287104,
+  "broadId": 1423289839193903104
+}
+
+###
+//给学院添加大类
+POST http://localhost:8080//api/college-admins/insert-broad
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzY2MDQ1NTc4LCJleHAiOjE3NjYxMzE5Nzh9.oAD7dtcFl9oiIUe1jb0Xptn8m2oX70rxdUjXNAp4H_g
+Content-Type: application/json
+
+{
+  "name": "电子信息类",
+  "collegeId": 1420975532120690688
+}
+
+###
+//给大类添加专业
+POST http://localhost:8080/api/college-admins/insert-major
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzY2MDQ1NTc4LCJleHAiOjE3NjYxMzE5Nzh9.oAD7dtcFl9oiIUe1jb0Xptn8m2oX70rxdUjXNAp4H_g
+Content-Type: application/json
+
+{
+  "name": "电子信息",
+  "broadId": 1451127411525713920
+}
+
+###
+//修改大类名字
+POST http://localhost:8080/api/college-admins/change-broad-name
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzcwNTU0MTQ3LCJleHAiOjE3NzA2NDA1NDd9.mZXVaXsnSs4Xv1_Et-SHTb5DHGHvEJ9iWMQsJbMJ_D4
+Content-Type: application/json
+
+{
+  "id": 1469924188846100480,
+  "name": "人工智能类"
+}
+
+###
+//修改专业名字
+POST http://localhost:8080/api/college-admins/change-major-name
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzcwNTU0MTQ3LCJleHAiOjE3NzA2NDA1NDd9.mZXVaXsnSs4Xv1_Et-SHTb5DHGHvEJ9iWMQsJbMJ_D4
+Content-Type: application/json
+
+{
+  "id": 1469886856428326912,
+  "name": "电子与信息"
+}
+
+###
+//查询某个学生的申请记录和材料
+GET http://localhost:8080//api/college-admins/select-student-apply/1423300367773552640
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzY2MDQ1NTc4LCJleHAiOjE3NjYxMzE5Nzh9.oAD7dtcFl9oiIUe1jb0Xptn8m2oX70rxdUjXNAp4H_g
+Content-Type: application/json
+
+###
+//查询大类的分数规则
+GET http://localhost:8080/api/college-admins/select-rules/1423289839193903104
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzY2MDQ1NTc4LCJleHAiOjE3NjYxMzE5Nzh9.oAD7dtcFl9oiIUe1jb0Xptn8m2oX70rxdUjXNAp4H_g
+Content-Type: application/json
+
+###
+//根据账号查询用户基本信息
+GET http://localhost:8080//api/college-admins/select-message/computer_teacher
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzY2MTA1NDUxLCJleHAiOjE3NjYxOTE4NTF9.Lh_T-fJc-jx9RVXU9jT5OKqTmtr8pSmaHysEP1muDYk
+Content-Type: application/json
+
+###
+//查询学院的大类,学生,导员(注意apply属性在这里没用,具体到学生查询才会查询到,其他情况默认是null)
+GET http://localhost:8080//api/college-admins/select-broad-students
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzY2MDQ2NzA2LCJleHAiOjE3NjYxMzMxMDZ9.EXOj4aFO-tjSnqjDae_jKQ9zAg-YgRcz5v7xr38K17w
+Content-Type: application/json
+
+###
+//查询学院的大类,专业
+GET http://localhost:8080//api/college-admins/select-broads-majors
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzcwNTQxMDc2LCJleHAiOjE3NzA2Mjc0NzZ9.3euuZUVh9ysXtjKr3KuFeCkUz2ybGsSQmjs59mdO510
+Content-Type: application/json
+
+###
+//查询指定大类的所有导员信息
+GET http://localhost:8080/api/college-admins/select-broads-teachers
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzcwNjQzNjQyLCJleHAiOjE3NzA3MzAwNDJ9.wJuF8WGzgqslzEC6vfvPTNtzqn1tLMqbNqzAUpum-o8
+Content-Type: application/json
+
+###
+//查询学院所有导员信息
+GET http://localhost:8080//api/college-admins/select-all-teachers
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzcwNzAzNjkwLCJleHAiOjE3NzA3OTAwOTB9.opb60AGf1tRLGEpFalSj0Z94pCJIrVGxbyI4G3quCQg
+Content-Type: application/json
+
+###
+//查询大类的指标表
+GET http://localhost:8080/api/college-admins/select-all-nodes/1423289839193903104
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzY2MDQ2NzA2LCJleHAiOjE3NjYxMzMxMDZ9.EXOj4aFO-tjSnqjDae_jKQ9zAg-YgRcz5v7xr38K17w
+Content-Type: application/json
+
+###
+//删除导员管辖某个大类的权限
+DELETE http://localhost:8080/api/college-admins/delete-teacher-in-broad
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzY2MDQ2NzA2LCJleHAiOjE3NjYxMzMxMDZ9.EXOj4aFO-tjSnqjDae_jKQ9zAg-YgRcz5v7xr38K17w
+Content-Type: application/json
+
+{
+  "broadId":1423289839193903104,
+  "teacherId": 1470474197798817792
+}
+
+###
+//删除导员
+DELETE http://localhost:8080/api/college-admins/delete-teacher/1469980706148782080
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzcwNTQxMDc2LCJleHAiOjE3NzA2Mjc0NzZ9.3euuZUVh9ysXtjKr3KuFeCkUz2ybGsSQmjs59mdO510
+Content-Type: application/json
+
+###
+//修改某个导员的信息
+PUT http://localhost:8080/api/college-admins/change-teacher
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzcwNzE1MTI5LCJleHAiOjE3NzA4MDE1Mjl9.7n-uetYXiEC195YkX5L82V6Gy-J7qNeb_65U2N1qVu8
+Content-Type: application/json
+
+{
+  "id": 1470474197798817792,
+  "account": "computer_teacher2",
+  "name": "计算机类的导员1",
+  "phone": "4554442"
+}
+
+###
+//删除大类分数规则
+DELETE http://localhost:8080/api/college-admins/delete-rule/1423289839193903104
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzY2MDQ2NzA2LCJleHAiOjE3NjYxMzMxMDZ9.EXOj4aFO-tjSnqjDae_jKQ9zAg-YgRcz5v7xr38K17w
+Content-Type: application/json
+
+###
+//删除指标点
+DELETE http://localhost:8080/api/college-admins/delete-node/1471169915027001344
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzcwODI5MTg5LCJleHAiOjE3NzA5MTU1ODl9.HiTGRqU7rSeschy1aUaqW6PremjF3TctvKITeOsbFUc
+Content-Type: application/json
+
+###
+//删除专业
+DELETE http://localhost:8080/api/college-admins/delete-major/1471169915027001344
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzY2MDQ2NzA2LCJleHAiOjE3NjYxMzMxMDZ9.EXOj4aFO-tjSnqjDae_jKQ9zAg-YgRcz5v7xr38K17w
+Content-Type: application/json
+
+###
+//删除大类
+DELETE http://localhost:8080/api/college-admins/delete-broad/1471169915027001344
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjE0MzE3MDM5Njk0MTkyNjQsInJvbGUiOiJjb2xsZWdlX2FkbWluIiwiaWF0IjoxNzY2MDQ2NzA2LCJleHAiOjE3NjYxMzMxMDZ9.EXOj4aFO-tjSnqjDae_jKQ9zAg-YgRcz5v7xr38K17w
+Content-Type: application/json
+
+###
+//获取某个大类的专业
+GET http://localhost:8080/api/college-admins/find-majors-by-broadId/1423289839193903104
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY29sbGVnZV9hZG1pbiIsInVpZCI6MTQyMTQzMTcwMzk2OTQxOTI2NCwiaWF0IjoxNzY2MTAwMjAxLCJleHAiOjE3NjYxODY2MDF9.QQkf8DSjV4jR1ICKoumRc-ebXWtDxhfLuIZ-EBX7EC0
+Content-Type: application/json
+

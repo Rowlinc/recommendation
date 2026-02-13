@@ -1,0 +1,61 @@
+spring:
+  sql:
+    init:
+      mode: always
+
+  jackson:
+    serialization:
+      fail-on-empty-beans: false
+  profiles:
+    active: dev
+#    配置VT线程池
+  threads:
+    virtual:
+      enabled: true
+logging:
+  level:
+    sql: debug
+    com:
+      morgan:
+        recommendationdemo01: debug
+  pattern:
+    console: '%-5level %C.%M[%line] - %msg%n'
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:mysql://localhost:3306/recommendation
+    username: root
+    password: admin
+
+
+#自定义属性
+super_admin:
+  name: super_admin
+  account: super_admin
+  password: super_admin
+jwt:
+  secretKey: devSecretKey12345678901234567890
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:mysql://120.46.159.231/${mysql-account}
+    username: ${mysql-account}
+    password: ${mysql-account}
+
+mysql-account: 2023211454
+
+#自定义属性
+super_admin:
+  name: super_admin
+  account: super_admin
+  password: super_admin
+
+---
+
+

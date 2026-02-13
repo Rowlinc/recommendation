@@ -1,0 +1,31 @@
+POST http://localhost:8080/api/open/login
+Content-Type: application/json
+
+{
+  "account": "computer_teacher",
+  "password": "computer_teacher"
+}
+
+###
+//获取管辖的所有的大类和每个大类的学生
+GET http://localhost:8080/api/teachers/select-broad-students
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMyOTE4MTQ4NTc4ODc3NDQsInJvbGUiOiJ0ZWFjaGVyIiwiaWF0IjoxNzY2MDQ0MTMxLCJleHAiOjE3NjYxMzA1MzF9.KHj9O5cBW1hKh-3CCb2NAK1Eiz4_6rW9VxFVhCAzQB0
+Content-Type: application/json
+
+###
+//根据账号查询某个学生的申请记录和材料
+GET http://localhost:8080/api/teachers/select-student-apply/1423300367773552640
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMyOTE4MTQ4NTc4ODc3NDQsInJvbGUiOiJ0ZWFjaGVyIiwiaWF0IjoxNzY2MDQ0MTMxLCJleHAiOjE3NjYxMzA1MzF9.KHj9O5cBW1hKh-3CCb2NAK1Eiz4_6rW9VxFVhCAzQB0
+Content-Type: application/json
+
+###
+//给学生的申请打分
+PUT http://localhost:8080/api/teachers/give-score
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMyOTE4MTQ4NTc4ODc3NDQsInJvbGUiOiJ0ZWFjaGVyIiwiaWF0IjoxNzY2MDQ0MTMxLCJleHAiOjE3NjYxMzA1MzF9.KHj9O5cBW1hKh-3CCb2NAK1Eiz4_6rW9VxFVhCAzQB0
+Content-Type: application/json
+
+{
+  "course": 0,
+  "applyId": 1425110435850571776,
+  "suggestion": "无原因,就是想驳回"
+}

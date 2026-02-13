@@ -1,0 +1,54 @@
+POST http://localhost:8080/api/open/login
+Content-Type: application/json
+
+{
+  "account": "2023211454",
+  "password": "Songyiming123"
+}
+
+###
+//获取所有根指标点
+GET http://localhost:8080/api/students/find-root-and-apply
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMzMDAzNjc3NzM1NTI2NDAsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzY2MDQ2NjY4LCJleHAiOjE3NjYxMzMwNjh9.22Mbw3qdpd3753EQY-XJDDiCVyLnVlAfZo96pTIHdw4
+Content-Type: application/json
+
+###
+//获取该根指标点下的所有指标点
+GET http://localhost:8080/api/students/find-all-node/1424378235697975296
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMzMDAzNjc3NzM1NTI2NDAsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzY2NzI1ODk5LCJleHAiOjE3NjY4MTIyOTl9.a8b2ZSLV0x_pFMcrgzYbBN6Y7rXWyog9ke0i3UWEnxM
+Content-Type: application/json
+
+###
+//添加一项申请
+POST http://localhost:8080/api/students/insert-apply/1424379376875819008
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMzMDAzNjc3NzM1NTI2NDAsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzY2MDQ0MjY4LCJleHAiOjE3NjYxMzA2Njh9.i6kKzftyVBtmwsMrmOiQo-5tTHsDyoelgR5lRbOHcM4
+Content-Type: application/json
+
+###
+//给某一项申请添加一项材料
+POST http://localhost:8080/api/students/insert-doc
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMzMDAzNjc3NzM1NTI2NDAsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzY2MDQ0MjY4LCJleHAiOjE3NjYxMzA2Njh9.i6kKzftyVBtmwsMrmOiQo-5tTHsDyoelgR5lRbOHcM4
+Content-Type: application/json
+
+{
+  "docName": "蓝桥杯银奖",
+  "applyId": 1425110435850571776
+}
+
+###
+//获取某个申请的打分记录
+GET http://localhost:8080/api/students/select-apply-score-history/1425110435850571776
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMzMDAzNjc3NzM1NTI2NDAsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzY2MDQ0MjY4LCJleHAiOjE3NjYxMzA2Njh9.i6kKzftyVBtmwsMrmOiQo-5tTHsDyoelgR5lRbOHcM4
+Content-Type: application/json
+
+###
+//获取某个申请的文件
+GET http://localhost:8080/api/students/find-docs/1425110435850571776
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMzMDAzNjc3NzM1NTI2NDAsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzY2MDU4OTM0LCJleHAiOjE3NjYxNDUzMzR9.yKofKLMWPTd-ZkIIciHN2CmlVdgd_DO5q8FjoBJ5Y0U
+Content-Type: application/json
+
+###
+//删除某个申请
+DELETE http://localhost:8080/api/students/delete-apply/1451218168945213440
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0MjMzMDAzNjc3NzM1NTI2NDAsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzY2MDU4OTM0LCJleHAiOjE3NjYxNDUzMzR9.yKofKLMWPTd-ZkIIciHN2CmlVdgd_DO5q8FjoBJ5Y0U
+Content-Type: application/json

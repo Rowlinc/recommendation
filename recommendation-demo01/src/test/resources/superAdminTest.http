@@ -1,0 +1,81 @@
+//登录超级管理员账户
+POST http://localhost:8080/api/open/login
+Content-Type: application/json
+
+{
+  "account": "super_admin",
+  "password": "super_admin"
+}
+
+###
+//重置学院管理员密码
+PUT http://localhost:8080//api/super-admins/reset-admin-password/1421431703969419264
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic3VwZXJfYWRtaW4iLCJ1aWQiOjE0MjEwMDYwMTg1NTM1MzI0MTYsImlhdCI6MTc2NjA0MDczMCwiZXhwIjoxNzY2MTI3MTMwfQ.5qc-DdjV8BIHVMjzaN8U8QKN4cTrngbGz2KOMBIXzfA
+Content-Type: application/json
+
+###
+//添加学院
+POST http://localhost:8080/api/super-admins/insert-college
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic3VwZXJfYWRtaW4iLCJ1aWQiOjE0MjEwMDYwMTg1NTM1MzI0MTYsImlhdCI6MTc2NjA0MDczMCwiZXhwIjoxNzY2MTI3MTMwfQ.5qc-DdjV8BIHVMjzaN8U8QKN4cTrngbGz2KOMBIXzfA
+Content-Type: application/json
+
+{
+  "name": "测试学院添加,下一个方法修改"
+}
+
+###
+//修改学院名字
+PUT http://localhost:8080/api/super-admins/change-college-name
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic3VwZXJfYWRtaW4iLCJ1aWQiOjE0MjEwMDYwMTg1NTM1MzI0MTYsImlhdCI6MTc2NjA0MDczMCwiZXhwIjoxNzY2MTI3MTMwfQ.5qc-DdjV8BIHVMjzaN8U8QKN4cTrngbGz2KOMBIXzfA
+Content-Type: application/json
+
+{
+  "id": 1451105496737845248,
+  "name": "测试学院修改,下一个方法删除"
+}
+
+###
+//删除学院
+DELETE http://localhost:8080/api/super-admins/delete-college/1451105496737845248
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic3VwZXJfYWRtaW4iLCJ1aWQiOjE0MjEwMDYwMTg1NTM1MzI0MTYsImlhdCI6MTc2NjA0MDczMCwiZXhwIjoxNzY2MTI3MTMwfQ.5qc-DdjV8BIHVMjzaN8U8QKN4cTrngbGz2KOMBIXzfA
+Content-Type: application/json
+
+###
+//获取所有学院信息
+GET http://localhost:8080/api/super-admins/select-all-college
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic3VwZXJfYWRtaW4iLCJ1aWQiOjE0MjEwMDYwMTg1NTM1MzI0MTYsImlhdCI6MTc2NjA0MDczMCwiZXhwIjoxNzY2MTI3MTMwfQ.5qc-DdjV8BIHVMjzaN8U8QKN4cTrngbGz2KOMBIXzfA
+Content-Type: application/json
+
+###
+//添加学院管理员
+POST http://localhost:8080/api/super-admins/insert-admin-to-college
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic3VwZXJfYWRtaW4iLCJ1aWQiOjE0MjEwMDYwMTg1NTM1MzI0MTYsImlhdCI6MTc2NjA0MDczMCwiZXhwIjoxNzY2MTI3MTMwfQ.5qc-DdjV8BIHVMjzaN8U8QKN4cTrngbGz2KOMBIXzfA
+Content-Type: application/json
+
+{
+  "account": "foreign_admin",
+  "password": "foreign_admin",
+  "name": "外国语学院管理员",
+  "phone": "11111111111",
+  "teaAdmCollegeId": 1422374056615956480
+}
+
+###
+//修改学院管理员
+POST http://localhost:8080/api/super-admins/change-college-admin
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic3VwZXJfYWRtaW4iLCJ1aWQiOjE0MjEwMDYwMTg1NTM1MzI0MTYsImlhdCI6MTc2NjA0MDczMCwiZXhwIjoxNzY2MTI3MTMwfQ.5qc-DdjV8BIHVMjzaN8U8QKN4cTrngbGz2KOMBIXzfA
+Content-Type: application/json
+
+{
+  "account": "foreign_language_admin",
+  "password": "foreign_language_admin",
+  "name": "外国语学院管理员",
+  "phone": "11111111111",
+  "teaAdmCollegeId": 1422374056615956480
+}
+
+###
+//删除学院管理员
+DELETE http://localhost:8080/api/super-admins/delete-college-admin/1451109178166546432
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic3VwZXJfYWRtaW4iLCJ1aWQiOjE0MjEwMDYwMTg1NTM1MzI0MTYsImlhdCI6MTc2NjA0MDczMCwiZXhwIjoxNzY2MTI3MTMwfQ.5qc-DdjV8BIHVMjzaN8U8QKN4cTrngbGz2KOMBIXzfA
+Content-Type: application/json

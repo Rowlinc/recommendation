@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="60 seconds"> <!-- 自动扫描配置文件变更，每60秒一次 -->
+    <!-- 1. 定义变量：日志存储根路径、日志文件名（方便后续复用） -->
+    <!-- 自定义日志位置（Windows） -->
+    <property name="LOG_HOME" value="E:\Program-File-Data\IDEA\javaPro\recommendation\recommendation-demo01\src\test\resources\logback" />
+    <!-- 日志文件前缀 -->
+    <property name="LOG_FILE_NAME" value="log-recommendation-dev" />
+
+    <!-- 2. 控制台输出配置（可选，开发环境常用） -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <!-- 日志格式说明：时间 线程名 日志级别 类名 日志内容 -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 3. 文件输出配置（核心：指定日志位置+按日期切割） -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 3.1 指定当前日志文件的路径（LOG_HOME 是上面定义的变量） -->
+        <file>${LOG_HOME}/${LOG_FILE_NAME}.log</file>
+
+<!--        &lt;!&ndash; 3.2 日志切割规则（按日期切割，每天一个文件） &ndash;&gt;-->
+<!--        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">-->
+<!--            &lt;!&ndash; 切割后的日志文件名格式（如：my-app.2024-05-20.log） &ndash;&gt;-->
+<!--            <fileNamePattern>${LOG_HOME}/${LOG_FILE_NAME}.%d{yyyy-MM-dd}.log</fileNamePattern>-->
+<!--            &lt;!&ndash; 日志保留天数（超过30天的日志自动删除） &ndash;&gt;-->
+<!--            <maxHistory>30</maxHistory>-->
+<!--        </rollingPolicy>-->
+
+        <!-- 按大小切割策略 -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+            <!-- 切割后的文件名格式（带序号） -->
+            <fileNamePattern>${LOG_HOME}/${LOG_FILE_NAME}.%i.log.gz</fileNamePattern>
+            <!-- 最多保留50个切割文件 -->
+            <minIndex>1</minIndex>
+            <maxIndex>50</maxIndex>
+        </rollingPolicy>
+        <!-- 触发切割条件：超过5MB -->
+        <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+            <maxFileSize>5MB</maxFileSize>
+        </triggeringPolicy>
+
+        <!-- 3.3 日志内容格式 -->
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+            <charset>UTF-8</charset> <!-- 避免中文乱码 -->
+        </encoder>
+    </appender>
+
+    <!-- 4. 全局日志级别 + 生效的 Appender（控制台+文件） -->
+    <root level="INFO"> <!-- 日志级别：DEBUG < INFO < WARN < ERROR，级别越低输出越详细 -->
+        <appender-ref ref="CONSOLE" /> <!-- 开发环境可保留，生产环境可删除 -->
+        <appender-ref ref="FILE" />     <!-- 核心：日志写入指定路径的文件 -->
+    </root>
+
+    <!-- 5. 自定义包的日志级别（可选，如降低框架日志输出） -->
+    <logger name="org.springframework" level="WARN" additivity="false">
+        <appender-ref ref="FILE" />
+    </logger>
+</configuration>
