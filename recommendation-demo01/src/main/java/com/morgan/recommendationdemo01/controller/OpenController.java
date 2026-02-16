@@ -1,11 +1,13 @@
 package com.morgan.recommendationdemo01.controller;
 
+import com.morgan.recommendationdemo01.POJO.DO.RecDoc;
 import com.morgan.recommendationdemo01.POJO.DO.RecUser;
 import com.morgan.recommendationdemo01.POJO.DTO.*;
 import com.morgan.recommendationdemo01.POJO.VO.Result;
 import com.morgan.recommendationdemo01.component.JWTComponent;
 import com.morgan.recommendationdemo01.component.exception.BusinessException;
 import com.morgan.recommendationdemo01.component.exception.Code;
+import com.morgan.recommendationdemo01.service.ApplyReviewService;
 import com.morgan.recommendationdemo01.service.BasicDataService;
 import com.morgan.recommendationdemo01.service.UserManagerService;
 import com.morgan.recommendationdemo01.utils.UserIdHolder;
@@ -17,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -33,7 +36,7 @@ public class OpenController {
     private final JWTComponent jwtComponent;
     private final UserConverter userConverter;
     private final BasicDataService basicDataService;
-    private final PasswordEncoder passwordEncoder;
+    private final ApplyReviewService applyReviewService;
 
     @Operation(summary = "登录接口",
             description = "返回刚刚登录的用户的基本信息并存储id和角色到token")
@@ -100,5 +103,13 @@ public class OpenController {
                         .id(userId)
                         .password(newPassword).build());
         return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
+    }
+
+    @Operation(summary = "打开文件")
+    @GetMapping("open-file/{fileId}")
+    public Result openFile(@PathVariable Long fileId,HttpServletResponse response) throws IOException {
+        RecDoc doc=applyReviewService.existDoc(fileId);
+        applyReviewService.openDoc(doc,response);
+        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS);
     }
 }

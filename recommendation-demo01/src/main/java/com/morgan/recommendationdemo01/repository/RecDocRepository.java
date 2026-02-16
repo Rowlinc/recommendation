@@ -17,4 +17,12 @@ public interface RecDocRepository extends CrudRepository<RecDoc,Long> {
     @Modifying
     @Query("delete from rec_doc where apply_id=:#{#applyId}")
     int deleteDocByApplyId(Long applyId);
+    @Query("select * from rec_doc where name=:name and apply_id=:applyId")
+    RecDoc findDocByNameAndApplyId(String name, Long applyId);
+    @Query("select * from rec_doc where id=:docId")
+    RecDoc findDocById(Long docId);
+    @Modifying
+    @Query("delete from rec_doc where id=:docId")
+    int deleteDocById(Long docId);
+
 }

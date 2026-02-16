@@ -1,7 +1,11 @@
 package com.morgan.recommendationdemo01.service;
 
+import com.morgan.recommendationdemo01.POJO.DO.RecDoc;
 import com.morgan.recommendationdemo01.POJO.DTO.*;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 public interface ApplyReviewService {
@@ -20,4 +24,14 @@ public interface ApplyReviewService {
     List<DocForShowDTO> selectDocsByApplyId(Long applyId);
 
     void deleteApply(Long applyId);
+
+    void addDoc(Long applyId, MultipartFile file) throws IOException;
+
+    void deleteDocById(Long docId) throws IOException;
+
+    boolean isReviewed(Long applyId);
+
+    RecDoc existDoc(Long docId);
+
+    void openDoc(RecDoc doc, HttpServletResponse response) throws IOException;
 }

@@ -41,5 +41,22 @@ public interface RecApplyRepository extends CrudRepository<RecApply,Long> {
     @Modifying
     @Query("delete from rec_apply where id=:#{#applyId}")
     int deleteApplyById(Long applyId);
+
+    @Query("""
+             select concat_ws('/',c.name,b.name,m.name,concat_ws('-',u.name,u.account),a.id)
+             from rec_apply a join rec_user u on a.user_id=u.id
+             join rec_major m on u.stu_major_id=m.id
+             join rec_broad b on m.broad_id=b.id
+             join rec_college c on b.college_id=c.id
+             where a.id=:applyId and u.role='student'
+             """)
+    String findDocDirectoryByApplyId(Long applyId);
+    @Query("select * from rec_apply where id=:applyId")
+    RecApply findApplyById(Long applyId);
+
+    @Modifying
+    @Query("update rec_apply set status='reviewing',reject_reason=null where id=:applyId and status='rejected'")
+    void updateToReviewingIfRejected(Long applyId);
+
 }
 

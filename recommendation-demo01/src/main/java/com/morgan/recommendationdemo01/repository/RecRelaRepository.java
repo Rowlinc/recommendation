@@ -22,7 +22,10 @@ public interface RecRelaRepository extends CrudRepository<RecRela,Long> {
     @Modifying
     @Query("delete from rec_rela where node_id=:#{#nodeId} or ancestor_id=:#{#nodeId}")
     int deleteNodeRelaAndSonRelaByNodeId(Long nodeId);
-    @Query(value = "select n.id,n.name,n.broad_id,n.max_count,n.max_course,n.description,r.ancestor_id from rec_rela r join rec_node n on r.node_id=n.id where n.broad_id=:#{#broadId} and (r.level=1 or r.level is null)"
+    @Query(value = """
+            select n.id,n.name,n.broad_id,n.max_count,n.max_course,n.description,r.ancestor_id
+            from rec_rela r join rec_node n on r.node_id=n.id
+            where n.broad_id=:#{#broadId} and (r.level=1 or r.level is null)"""
               ,resultSetExtractorClass = TreeNodeExtractor.class)
     List<TreeNode> selectTreeNodeByBroadId(Long broadId);
     @Query("select n.name from rec_rela r join rec_node n on r.ancestor_id=n.id where r.node_id=:#{#nodeId} order by r.level desc")

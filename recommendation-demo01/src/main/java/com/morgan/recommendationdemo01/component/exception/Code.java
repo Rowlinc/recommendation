@@ -34,6 +34,9 @@ public enum Code {
     BUSINESS_SQL_REPEAT_INSERT(407,"重复数据"),
     BUSINESS_NULL_POINTER(409,"空指针异常"),
     BUSINESS_CONFLICT_DATA(413,"该数据存在但内容有冲突"),
+    BUSINESS_ERROR_FILENAME(414,"文件名非法"),
+    BUSINESS_IS_REVIEWED(415,"成绩已认定"),
+    BUSINESS_FILE_MOVED(416,"文件已经移动或删除"),
 
     EXCEPTION(500,"未知的错误类型");
 

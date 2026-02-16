@@ -1,10 +1,15 @@
 package com.morgan.recommendationdemo01.controller;
 
+import com.morgan.recommendationdemo01.POJO.DO.RecDoc;
+import com.morgan.recommendationdemo01.POJO.DO.RecUser;
 import com.morgan.recommendationdemo01.POJO.DTO.*;
 import com.morgan.recommendationdemo01.POJO.VO.Result;
 import com.morgan.recommendationdemo01.POJO.node.TreeNode;
 import com.morgan.recommendationdemo01.component.exception.BusinessException;
 import com.morgan.recommendationdemo01.component.exception.Code;
+import com.morgan.recommendationdemo01.repository.RecApplyRepository;
+import com.morgan.recommendationdemo01.repository.RecDocRepository;
+import com.morgan.recommendationdemo01.repository.RecUserRepository;
 import com.morgan.recommendationdemo01.service.ApplyReviewService;
 import com.morgan.recommendationdemo01.service.RuleConfigService;
 import com.morgan.recommendationdemo01.service.UserManagerService;
@@ -12,14 +17,18 @@ import com.morgan.recommendationdemo01.utils.UserIdHolder;
 import com.sun.source.tree.Tree;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
  * 学生权限可以使用的api接口
  */
+@Slf4j
 @RequestMapping("/api/students/")
 @RestController
 @RequiredArgsConstructor
@@ -28,6 +37,8 @@ public class StudentController {
     private final UserManagerService userManagerService;
     private final RuleConfigService ruleConfigService;
     private final ApplyReviewService applyReviewService;
+    private final RecDocRepository docRepository;
+    private final RecApplyRepository applyRepository;
 
     private void checkPermission(Long broadId){
         Long studentBroad = userManagerService.selectBroadIdsByUserId(UserIdHolder.getUserId()).getFirst();
@@ -108,6 +119,28 @@ public class StudentController {
         }
 
         applyReviewService.deleteApply(applyId);
+        return Result.success(Code.BUSINESS_SQL_DELETE_SUCCESS);
+    }
+
+    @Operation(summary = "往某条申请添加一个文件")
+    @PostMapping("add-doc/{applyId}")
+    public Result addDoc(@PathVariable Long applyId, MultipartFile file) throws IOException {
+        if(!(applyReviewService.selectUserIdByApplyId(applyId).equals(UserIdHolder.getUserId())&&
+                userManagerService.selectUserById(UserIdHolder.getUserId()).getRole().equals(RecUser.ROLE_STUDENT))){
+            throw new BusinessException(Code.BUSINESS_IDENTIFY_NOT_VERIFY);
+        }
+        applyReviewService.addDoc(applyId,file);
+        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS);
+    }
+
+    @Operation(summary = "删除某条材料")
+    @DeleteMapping("delete-doc/{docId}")
+    public Result deleteDoc(@PathVariable Long docId) throws IOException {
+        if(!applyRepository.selectUserIdByApplyId(docRepository.findDocById(docId).getApplyId()).equals(UserIdHolder.getUserId())){
+            throw new BusinessException(Code.BUSINESS_IDENTIFY_NOT_VERIFY);
+        }
+        log.warn("进入删除流程");
+        applyReviewService.deleteDocById(docId);
         return Result.success(Code.BUSINESS_SQL_DELETE_SUCCESS);
     }
 }

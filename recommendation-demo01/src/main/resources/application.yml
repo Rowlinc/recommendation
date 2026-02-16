@@ -1,4 +1,8 @@
 spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 200MB
   sql:
     init:
       mode: always
@@ -38,6 +42,8 @@ super_admin:
   password: super_admin
 jwt:
   secretKey: devSecretKey12345678901234567890
+file:
+  root-directory: 'E:/Program-File-Data/IDEA/javaPro/recommendation-main/recommendation-doc/'
 ---
 spring:
   config:

@@ -15,6 +15,6 @@ public class DocForShowDTO {
     private Long id;
     private Long applyId;
     private String name;
-    @Schema(description = "材料文件存储的相对路径,以 '学院名/大类名/专业名/学生账户-学生姓名' 为准")
+    @Schema(description = "材料文件存储的相对路径,以 '学院名/大类名/专业名/学生姓名-学生账户' 为准")
     private String path;
 }

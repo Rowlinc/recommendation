@@ -297,4 +297,10 @@ public class CollegeAdminController {
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,majors);
     }
 
+//    @Operation(summary = "查询某个大类的所有学生")
+//    @GetMapping("find-students/{broadId}")
+//    public Result findStudents(@PathVariable Long broadId){
+//        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
+//
+//    }
 }
