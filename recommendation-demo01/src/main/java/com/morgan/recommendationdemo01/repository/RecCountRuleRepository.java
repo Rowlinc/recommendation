@@ -10,9 +10,9 @@ import java.util.List;
 
 @Repository
 public interface RecCountRuleRepository extends CrudRepository<RecCountRule,Long> {
-    @Query("select * from rec_count_rule where broad_id=:#{#broadId}")
+    @Query("select * from rec_count_rule where broad_id=:broadId")
     List<RecCountRule> selectByBroadId(Long broadId);
     @Modifying
-    @Query("delete from rec_count_rule where broad_id=:#{#broadId}")
+    @Query("delete from rec_count_rule where broad_id=:broadId")
     int deleteRulesByBroadId(Long broadId);
 }

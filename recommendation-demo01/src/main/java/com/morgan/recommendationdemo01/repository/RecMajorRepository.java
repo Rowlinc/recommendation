@@ -1,11 +1,8 @@
 package com.morgan.recommendationdemo01.repository;
 
 import com.morgan.recommendationdemo01.POJO.DO.RecMajor;
-import com.morgan.recommendationdemo01.POJO.DTO.ChangeMajorDTO;
 import com.morgan.recommendationdemo01.POJO.DTO.CollegeAndMajors;
-import com.morgan.recommendationdemo01.POJO.DTO.MajorForShowDTO;
 import com.morgan.recommendationdemo01.utils.extractor.CollegeAndMajorsExtractor;
-import com.morgan.recommendationdemo01.utils.extractor.MajorsExtractor;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -14,7 +11,7 @@ import java.util.List;
 
 @Repository
 public interface RecMajorRepository extends CrudRepository<RecMajor,Long> {
-    @Query("select * from rec_major where id=:#{#majorId}")
+    @Query("select * from rec_major where id=:majorId")
     RecMajor selectById(Long majorId);
     @Query(value = """
             select
@@ -24,15 +21,15 @@ public interface RecMajorRepository extends CrudRepository<RecMajor,Long> {
             left join rec_major m on b.id=m.broad_id"""
             ,resultSetExtractorClass = CollegeAndMajorsExtractor.class)
     List<CollegeAndMajors> selectAllCollegeAndMajors();
-    @Query("select id from rec_major where broad_id=:#{#broadId}")
+    @Query("select id from rec_major where broad_id=:broadId")
     List<Long> selectMajorIdsByBroadId(Long broadId);
     @Modifying
-    @Query("delete from rec_major where id=:#{#majorId}")
+    @Query("delete from rec_major where id=:majorId")
     int deleteMajorById(Long majorId);
-    @Query(value = "select id,name,broad_id from rec_major where broad_id=:#{#broadId}",resultSetExtractorClass = MajorsExtractor.class)
-    List<MajorForShowDTO> selectMajorsByBroadId(Long broadId);
+//    @Query(value = "select id,name,broad_id from rec_major where broad_id=:#{#broadId}",resultSetExtractorClass = MajorsExtractor.class)
+//    List<MajorForShowDTO> selectMajorsByBroadId(Long broadId);
 
     @Modifying
-    @Query("update rec_major set name=:#{#changeMajorDTO.name} where id=:#{#changeMajorDTO.id}")
-    int changeMajorById(ChangeMajorDTO changeMajorDTO);
+    @Query("update rec_major set name=:name where id=:majorId")
+    int changeMajorById(Long majorId,String name);
 }

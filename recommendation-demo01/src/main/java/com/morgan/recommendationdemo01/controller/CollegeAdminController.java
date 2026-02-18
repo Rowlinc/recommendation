@@ -9,15 +9,12 @@ import com.morgan.recommendationdemo01.component.exception.Code;
 import com.morgan.recommendationdemo01.service.*;
 import com.morgan.recommendationdemo01.utils.UserIdHolder;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * 学院管理员权限的用户可用的api接口
@@ -41,17 +38,14 @@ public class CollegeAdminController {
 
     @Operation(summary = "给学院添加大类",
             description = "给学院添加大类,返回刚添加的大类信息")
-    @PostMapping("insert-broad")
-    public Result insertBroad(@RequestBody InsertBroadDTO insertBroadDTO){
-        if (insertBroadDTO==null){throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        if (insertBroadDTO.getCollegeId()==null){
-            Long collegeId= userManagerService.selectUserById(UserIdHolder.getUserId()).getTeaAdmCollegeId();
-            insertBroadDTO.setCollegeId(collegeId);
-        }
-        checkPermission(insertBroadDTO.getCollegeId());
+    @PostMapping("add-broad/{name}")
+    public Result addBroad(@PathVariable String name){
+        if (name==null){throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        Long collegeId= userManagerService.selectUserById(UserIdHolder.getUserId()).getTeaAdmCollegeId();
+        checkPermission(collegeId);
 
-        BroadForShowDTO broadForShowDTO=basicDataService.insertBroad(insertBroadDTO);
-        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS,broadForShowDTO);
+        basicDataService.insertBroad(collegeId,name);
+        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS);
     }
 
     @Operation(summary = "删除大类",
@@ -75,35 +69,31 @@ public class CollegeAdminController {
 
     @Operation(summary = "给大类添加专业",
             description = "给大类添加专业,返回刚添加的专业信息")
-    @PostMapping("insert-major")
-    public Result insertMajor(@RequestBody InsertMajorDTO insertMajorDTO){
-        if (insertMajorDTO==null){throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        checkPermission(basicDataService.selectBroadByBroadId(insertMajorDTO.getBroadId()).getCollegeId());
+    @PostMapping("add-major/{broadId}/{name}")
+    public Result addMajor(@PathVariable Long broadId,@PathVariable String name){
+        if (broadId==null||name==null){throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
 
-        MajorForShowDTO majorForShowDTO=basicDataService.insertMajor(insertMajorDTO);
-        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS,majorForShowDTO);
+        basicDataService.insertMajor(broadId,name);
+        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS);
     }
 
-    @Operation(summary = "给大类添加导员",
+    @Operation(summary = "给大类添加导员或给导员添加权限",
             description = "给某个大类添加导员,返回导员信息及其管辖大类")
-    @PostMapping("insert-teacher-to-broad")
-    public Result insertTeacherToBroad(@RequestBody InsertTeacherDTO insertTeacherDTO){
-        if (insertTeacherDTO==null||insertTeacherDTO.getBroadId()==null){throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        Long collegeAdminId = UserIdHolder.getUserId();
-        List<Long> broadIds = userManagerService.selectBroadIdsByUserId(collegeAdminId);
-        if (!broadIds.contains(insertTeacherDTO.getBroadId())) {
-            throw new BusinessException(Code.BUSINESS_IDENTIFY_NOT_VERIFY);
-        }
-        TeacherDTO teacherDTO = userManagerService.insertTeacher(insertTeacherDTO);
-        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS,teacherDTO);
+    @PostMapping("add-teacher/{broadId}")
+    public Result addTeacher(@RequestBody AdminReq newTeacher,@PathVariable Long broadId){
+        if (newTeacher==null||broadId==null){throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
+        userManagerService.insertTeacher(newTeacher,broadId);
+        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS);
     }
 
-    @Operation(summary = "删除导员管辖某个大类的权限")
-    @DeleteMapping("delete-teacher-in-broad")
-    public Result deleteTeacherInBroad(@RequestBody DeleteTeacherInBroadDTO deleteTeacherInBroadDTO){
-        checkPermission(userManagerService.selectCollegeIdByUserId(deleteTeacherInBroadDTO.getTeacherId()));
+    @Operation(summary = "删除导员管辖某个大类的权限,如果导员一个权限也没有了就连导员一起删除")
+    @DeleteMapping("delete-teacher-permission/{teacherId}/{broadId}")
+    public Result deleteTeacherPermission(@PathVariable Long teacherId,@PathVariable Long broadId){
+        checkPermission(userManagerService.selectUserById(teacherId).getTeaAdmCollegeId());
 
-        userManagerService.deleteTeacherInBroad(deleteTeacherInBroadDTO);
+        userManagerService.deleteTeacherPermission(teacherId,broadId);
         return Result.success(Code.BUSINESS_SQL_DELETE_SUCCESS);
     }
 
@@ -117,8 +107,8 @@ public class CollegeAdminController {
     }
 
     @Operation(summary = "修改导员的信息")
-    @PutMapping("change-teacher")
-    public Result changeTeacher(@RequestBody ChangeTeacherDTO changeTeacherDTO){
+    @PutMapping("change-teacher-message")
+    public Result changeTeacherMessage(@RequestBody ChangeTeacherDTO changeTeacherDTO){
         checkPermission(userManagerService.selectCollegeIdByUserId(changeTeacherDTO.getId()));
         userManagerService.changeTeacher(changeTeacherDTO);
         return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
@@ -136,8 +126,8 @@ public class CollegeAdminController {
 
     @Operation(summary = "根据账号查询用户基本信息",
             description = "用于重置密码时候确认用户信息")
-    @GetMapping("select-message/{account}")
-    public Result selectMessageByAccount(@PathVariable String account){
+    @GetMapping("find-user-message/{account}")
+    public Result findUserMessageByAccount(@PathVariable String account){
         if (account==null){throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
         UserBasicMessageDTO user = userManagerService.selectBasicMessageByAccount(account);
         checkPermission(user.getTeaAdmCollegeId());
@@ -157,44 +147,44 @@ public class CollegeAdminController {
 //        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
 //    }
 
-    @Operation(summary = "查询学院所有大类和每个大类的学生以及该大类的负责导员")
-    @GetMapping("select-broad-students")
-    public Result selectBroadAndStudents(){
-        Long collegeId=userManagerService.selectCollegeIdByUserId(UserIdHolder.getUserId());
-        List<BroadAndStudents> broadAndStudents = userManagerService.selectAllBroadAndStudentsByCollegeId(collegeId);
-        List<BroadAndStudentsAndTeacherDTO> broadAndStudentsAndTeacherDTO =userManagerService.selectAllTeacherByCollegeId(collegeId,broadAndStudents);
-        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,broadAndStudentsAndTeacherDTO);
-    }
+//    @Operation(summary = "查询学院所有大类和每个大类的学生以及该大类的负责导员")
+//    @GetMapping("select-broad-students")
+//    public Result selectBroadAndStudents(){
+//        Long collegeId=userManagerService.selectCollegeIdByUserId(UserIdHolder.getUserId());
+//        List<BroadAndStudents> broadAndStudents = userManagerService.selectAllBroadAndStudentsByCollegeId(collegeId);
+//        List<BroadAndStudentsAndTeacherDTO> broadAndStudentsAndTeacherDTO =userManagerService.selectAllTeacherByCollegeId(collegeId,broadAndStudents);
+//        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,broadAndStudentsAndTeacherDTO);
+//    }
 
     @Operation(summary = "查询学院所有大类和每个大类的专业")
-    @GetMapping("select-broads-majors")
-    public Result selectBroadsAndMajors(){
+    @GetMapping("list-broads-majors")
+    public Result listBroadsAndMajors(){
         Long collegeId=userManagerService.selectCollegeIdByUserId(UserIdHolder.getUserId());
         List<BroadAndMajors> broadsAndMajors=userManagerService.selectAllBroadsAndMajorsByCollegeId(collegeId);
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,broadsAndMajors);
     }
 
     @Operation(summary = "查询学院所有大类和每个大类的导员")
-    @GetMapping("select-broads-teachers")
-    public Result selectBroadsAndTeachers(){
+    @GetMapping("list-broads-teachers")
+    public Result listBroadsAndTeachers(){
         Long collegeId=userManagerService.selectCollegeIdByUserId(UserIdHolder.getUserId());
         List<BroadAndTeachers> broadsAndTeachers=userManagerService.selectAllBroadsAndTeachersByCollegeId(collegeId);
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,broadsAndTeachers);
     }
 
-    @Operation(summary = "查询学院所有的导员")
-    @GetMapping("select-all-teachers")
-    public Result selectAllTeachers(){
-        Long collegeId=userManagerService.selectCollegeIdByUserId(UserIdHolder.getUserId());
-        List<TeacherDTO> teachers=userManagerService.selectAllTeachersByCollegeId(collegeId);
-        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,teachers);
-    }
+//    @Operation(summary = "查询学院所有的导员")
+//    @GetMapping("select-all-teachers")
+//    public Result selectAllTeachers(){
+//        Long collegeId=userManagerService.selectCollegeIdByUserId(UserIdHolder.getUserId());
+//        List<TeacherDTO> teachers=userManagerService.selectAllTeachersByCollegeId(collegeId);
+//        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,teachers);
+//    }
 
 
     @Operation(summary = "给大类添加指标点",
             description = "给大类添加指标点同时把指标点跟所有祖先节点的关系都记录")
-    @PostMapping("insert-node")
-    public Result insertNode(@RequestBody InsertNodeDTO insertNodeDTO){
+    @PostMapping("add-node")
+    public Result addNode(@RequestBody InsertNodeDTO insertNodeDTO){
         if (insertNodeDTO==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
         if(insertNodeDTO.getParentId()!=null){
             checkPermission(ruleConfigService.selectCollegeIdByNodeId(insertNodeDTO.getParentId()));
@@ -215,8 +205,8 @@ public class CollegeAdminController {
 
     @Operation(summary = "给大类添加分数规则",
             description = "给大类添加分数规则,每个项目的占比")
-    @PostMapping("insert-rule")
-    public Result insertRules(@RequestBody List<InsertRuleDTO> insertRuleDTOs){
+    @PostMapping("add-rules")
+    public Result addRules(@RequestBody List<InsertRuleDTO> insertRuleDTOs){
         if (insertRuleDTOs==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
         checkPermission(basicDataService.selectBroadByBroadId(
                 insertRuleDTOs.getFirst().getBroadId()).getCollegeId());
@@ -226,20 +216,20 @@ public class CollegeAdminController {
     }
 
     @Operation(summary = "修改大类的名字")
-    @PostMapping("change-broad-name")
-    public Result changeBroadName(@RequestBody ChangeBroadDTO changeBroadDTO){
-        if (changeBroadDTO==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        checkPermission(basicDataService.selectBroadByBroadId(changeBroadDTO.getId()).getCollegeId());
-        basicDataService.changeBroadById(changeBroadDTO);
+    @PutMapping("change-broad-name/{broadId}/{name}")
+    public Result changeBroadName(@PathVariable Long broadId, @PathVariable String name){
+        if (broadId==null||name==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
+        basicDataService.changeBroadById(broadId,name);
         return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
     }
 
     @Operation(summary = "修改专业的名字")
-    @PostMapping("change-major-name")
-    public Result changeMajorName(@RequestBody ChangeMajorDTO changeMajorDTO){
-        if (changeMajorDTO ==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        checkPermission(basicDataService.selectCollegeIdByMajorId(changeMajorDTO.getId()));
-        basicDataService.changeMajorById(changeMajorDTO);
+    @PutMapping("change-major-name/{majorId}/{name}")
+    public Result changeMajorName(@PathVariable Long majorId,@PathVariable String name){
+        if (majorId==null||name==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        checkPermission(basicDataService.selectCollegeIdByMajorId(majorId));
+        basicDataService.changeMajorById(majorId,name);
         return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
     }
 
@@ -253,8 +243,8 @@ public class CollegeAdminController {
     }
 
     @Operation(summary = "查询大类的分数规则")
-    @GetMapping("select-rules/{broadId}")
-    public Result selectRules(@PathVariable Long broadId){
+    @GetMapping("find-rules-of-broad/{broadId}")
+    public Result findRulesOfBroad(@PathVariable Long broadId){
         checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
 
         List<RuleForShowDTO> ruleForShowDTOS = ruleConfigService.selectRulesByBroadId(broadId);
@@ -263,8 +253,8 @@ public class CollegeAdminController {
 
     @Operation(summary = "查询大类的指标表",
             description = "查询大类的指标表,以树型链表的形式传给前端")
-    @GetMapping("select-all-nodes/{broadId}")
-    public Result selectAllNodes(@PathVariable Long broadId){
+    @GetMapping("list-all-nodes/{broadId}")
+    public Result listAllNodes(@PathVariable Long broadId){
         checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
 
         List<TreeNode> tree=ruleConfigService.selectNodesByBroadId(broadId);
@@ -273,48 +263,56 @@ public class CollegeAdminController {
 
     @Operation(summary = "查询学院所有大类的分数规则和指标点表",
              description = "大类的指标点表以树型链表的形式传给前端")
-    @GetMapping("select-all-broads-rules-nodes")
-    public Result selectAllBroadsAndRulesAndNodes(){
+    @GetMapping("list-all-broads-rules-nodes")
+    public Result listAllBroadsAndRulesAndNodes(){
         Long collegeId = userManagerService.selectCollegeIdByUserId(UserIdHolder.getUserId());
         List<BroadAndRulesAndNodes> broadsAndRulesAndNodes = ruleConfigService.getAllBroadsAndRulesAndNodes(collegeId);
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,broadsAndRulesAndNodes);
     }
 
-    @Operation(summary = "按大类id获取大类的专业")
-    @GetMapping("find-majors-by-broadId/{broadId}")
-    public Result selectMajorsByBroadId(@PathVariable Long broadId){
-        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
+//    @Operation(summary = "按大类id获取大类的专业")
+//    @GetMapping("find-majors-by-broadId/{broadId}")
+//    public Result selectMajorsByBroadId(@PathVariable Long broadId){
+//        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
+//
+//        List<MajorForShowDTO> majors=basicDataService.selectMajorsByBroadId(broadId);
+//        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,majors);
+//    }
+//
+//    @Operation(summary = "查询某个大类的所有学生")
+//    @GetMapping("find-students-in-broad/{broadId}")
+//    public Result findStudentsInBroad(@PathVariable Long broadId){
+//        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
+//        List<StudentResp> students=userManagerService.findStudentsByBroadId(broadId);
+//        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,students);
+//    }
 
-        List<MajorForShowDTO> majors=basicDataService.selectMajorsByBroadId(broadId);
-        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,majors);
-    }
-
-    @Operation(summary = "查询某个大类的所有学生")
-    @GetMapping("find-students/{broadId}")
-    public Result findStudents(@PathVariable Long broadId){
-        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
-        List<StudentResp> students=userManagerService.findStudentsByBroadId(broadId);
+    @Operation(summary = "查询某个专业的所有学生")
+    @GetMapping("list-students-in-major/{majorId}")
+    public Result listStudentsInMajor(@PathVariable Long majorId){
+        checkPermission(basicDataService.selectCollegeIdByMajorId(majorId));
+        List<StudentResp> students=userManagerService.findStudentsByMajorId(majorId);
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,students);
     }
 
     @Operation(summary = "查询某个学生的申请记录和材料")
-    @GetMapping("select-student-apply/{studentId}")
-    public Result selectStudentAndApply(@PathVariable Long studentId){
+    @GetMapping("find-student-applies/{studentId}")
+    public Result findStudentAndApplies(@PathVariable Long studentId){
         checkPermission(userManagerService.selectCollegeIdByUserId(studentId));
 
         StudentForShowDTO studentForShowDTO=userManagerService.selectStudentById(studentId);
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,studentForShowDTO);
     }
 
-    @Operation(summary = "查询指定学生的申请和申请的文件材料")
-    @GetMapping("find-apply-docs/{nodeId}/{userId}")
-    public Result findApplyAndDocs(@PathVariable Long nodeId,@PathVariable Long userId){
-        checkPermission(ruleConfigService.selectCollegeIdByNodeId(nodeId));
-        ApplyAndDocs applyAndDocs=applyReviewService.selectApplyAndDocsByNodeIdAndUserId(nodeId,userId);
-        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,applyAndDocs);
-    }
+//    @Operation(summary = "查询指定学生的指定申请和申请的文件材料")
+//    @GetMapping("find-apply-docs/{nodeId}/{userId}")
+//    public Result findApplyAndDocs(@PathVariable Long nodeId,@PathVariable Long userId){
+//        checkPermission(ruleConfigService.selectCollegeIdByNodeId(nodeId));
+//        ApplyAndDocs applyAndDocs=applyReviewService.selectApplyAndDocsByNodeIdAndUserId(nodeId,userId);
+//        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,applyAndDocs);
+//    }
 
-    @Operation(summary = "修改节点(名字/最高得分/最大子项/描述")
+    @Operation(summary = "修改指标点(名字/最高得分/最大子项/描述")
     @PostMapping("change-node")
     public Result changeNode(@RequestBody NodeForShowDTO nodeForShowDTO){
         if(nodeForShowDTO==null||
@@ -338,9 +336,9 @@ public class CollegeAdminController {
         return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
     }
 
-    @Operation(summary = "修改审核状态")
-    @PostMapping("change-status/{applyId}")
-    public Result changeStatus(@PathVariable Long applyId){
+    @Operation(summary = "修改申请的审核状态")
+    @PostMapping("change-apply-status/{applyId}")
+    public Result changeApplyStatus(@PathVariable Long applyId){
         if (applyId==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
         checkPermission(basicDataService.selectBroadByBroadId(
                 applyReviewService.selectBroadIdByApplyId(applyId)).getCollegeId());
@@ -361,13 +359,23 @@ public class CollegeAdminController {
         return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
     }
 
-    @Operation(summary = "进行终审裁定")
-    @PostMapping("final-score")
-    public Result finalScore(@RequestBody VerifiedReq verifiedReq){
-        if(verifiedReq==null||verifiedReq.getId()==null||verifiedReq.getScore()==null){
+//    @Operation(summary = "进行终审裁定")
+//    @PostMapping("final-score")
+//    public Result finalScore(@RequestBody VerifiedReq verifiedReq){
+//        if(verifiedReq==null||verifiedReq.getId()==null||verifiedReq.getScore()==null){
+//            throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+//        checkPermission(userManagerService.selectCollegeIdByUserId(verifiedReq.getId()));
+//        courseService.finalScore(verifiedReq);
+//        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
+//    }
+
+    @Operation(summary = "进行终审裁定,接收专业所有学生的已排序数组,进行ranking的再赋值")
+    @PostMapping("submit-final-score")
+    public Result submitFinalScore(@RequestBody List<StudentResp> studentResps){
+        if(studentResps==null||studentResps.isEmpty()){
             throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        checkPermission(userManagerService.selectCollegeIdByUserId(verifiedReq.getId()));
-        courseService.finalScore(verifiedReq);
+        checkPermission(userManagerService.selectCollegeIdByUserId(studentResps.getFirst().getId()));
+        courseService.finalScore(studentResps);
         return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
     }
 }

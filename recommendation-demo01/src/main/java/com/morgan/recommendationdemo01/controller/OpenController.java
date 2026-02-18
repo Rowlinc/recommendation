@@ -10,13 +10,10 @@ import com.morgan.recommendationdemo01.component.exception.Code;
 import com.morgan.recommendationdemo01.service.ApplyReviewService;
 import com.morgan.recommendationdemo01.service.BasicDataService;
 import com.morgan.recommendationdemo01.service.UserManagerService;
-import com.morgan.recommendationdemo01.utils.UserIdHolder;
-import com.morgan.recommendationdemo01.utils.converter.UserConverter;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -34,7 +31,6 @@ import java.util.Map;
 public class OpenController {
     private final UserManagerService userManagerService;
     private final JWTComponent jwtComponent;
-    private final UserConverter userConverter;
     private final BasicDataService basicDataService;
     private final ApplyReviewService applyReviewService;
 
@@ -45,28 +41,56 @@ public class OpenController {
         RecUser user = userManagerService.login(userLoginDTO);
         switch (user.getRole()) {
             case RecUser.ROLE_ADMIN -> {
-                SuperAdminForShowDTO superAdminForShowDTO = userConverter.userToSuperAdminForShow(user);
-                String token = jwtComponent.encode(Map.of("uid", superAdminForShowDTO.getId(), "role", superAdminForShowDTO.getRole()));
+                User superAdmin = User.builder()
+                        .id(user.getId())
+                        .account(user.getAccount())
+                        .name(user.getName())
+                        .role(user.getRole()).build();
+                String token = jwtComponent.encode(Map.of("uid", superAdmin.getId(), "role", superAdmin.getRole()));
                 response.addHeader("token", token);
-                return Result.success(Code.BUSINESS_IDENTIFY_VERIFY_SUCCESS, superAdminForShowDTO);
+                return Result.success(Code.BUSINESS_IDENTIFY_VERIFY_SUCCESS, superAdmin);
             }
             case RecUser.ROLE_COADMIN -> {
-                CollegeAdminForShowDTO collegeAdminForShowDTO = userManagerService.selectCollegeAdminByAccount(userLoginDTO.getAccount());
-                String token = jwtComponent.encode(Map.of("uid", collegeAdminForShowDTO.getId(), "role", collegeAdminForShowDTO.getRole()));
+//                CollegeAdminForShowDTO collegeAdminForShowDTO = userManagerService.selectCollegeAdminByAccount(userLoginDTO.getAccount());
+                User collegeAdmin=User.builder()
+                        .id(user.getId())
+                        .account(user.getAccount())
+                        .name(user.getName())
+                        .phone(user.getPhone())
+                        .role(user.getRole())
+                        .teaAdmCollegeId(user.getTeaAdmCollegeId()).build();
+                String token = jwtComponent.encode(Map.of("uid", collegeAdmin.getId(), "role", collegeAdmin.getRole()));
                 response.addHeader("token", token);
-                return Result.success(Code.BUSINESS_IDENTIFY_VERIFY_SUCCESS, collegeAdminForShowDTO);
+                return Result.success(Code.BUSINESS_IDENTIFY_VERIFY_SUCCESS, collegeAdmin);
             }
             case RecUser.ROLE_TEACHER -> {
-                TeacherForShowDTO teacherForShowDTO = userManagerService.selectTeacherByAccount(user.getAccount());
-                String token = jwtComponent.encode(Map.of("uid", teacherForShowDTO.getId(), "role", teacherForShowDTO.getRole()));
+//                TeacherForShowDTO teacherForShowDTO = userManagerService.selectTeacherByAccount(user.getAccount());
+                User teacher=User.builder()
+                        .id(user.getId())
+                        .account(user.getAccount())
+                        .name(user.getName())
+                        .phone(user.getPhone())
+                        .role(user.getRole())
+                        .teaAdmCollegeId(user.getTeaAdmCollegeId()).build();
+                String token = jwtComponent.encode(Map.of("uid", teacher.getId(), "role", teacher.getRole()));
                 response.addHeader("token", token);
-                return Result.success(Code.BUSINESS_IDENTIFY_VERIFY_SUCCESS, teacherForShowDTO);
+                return Result.success(Code.BUSINESS_IDENTIFY_VERIFY_SUCCESS, teacher);
             }
             case RecUser.ROLE_STUDENT -> {
-                StudentForShowDTO studentForShowDTO = userManagerService.selectStudentByAccount(user.getAccount());
-                String token = jwtComponent.encode(Map.of("uid", studentForShowDTO.getId(), "role", studentForShowDTO.getRole()));
+//                StudentForShowDTO studentForShowDTO = userManagerService.selectStudentByAccount(user.getAccount());
+                User student=User.builder()
+                        .id(user.getId())
+                        .account(user.getAccount())
+                        .name(user.getName())
+                        .phone(user.getPhone())
+                        .role(user.getRole())
+                        .course(user.getCourse())
+                        .stuMajorId(user.getStuMajorId())
+                        .teaAdmCollegeId(user.getTeaAdmCollegeId()).build();
+
+                String token = jwtComponent.encode(Map.of("uid", student.getId(), "role", student.getRole()));
                 response.addHeader("token", token);
-                return Result.success(Code.BUSINESS_IDENTIFY_VERIFY_SUCCESS, studentForShowDTO);
+                return Result.success(Code.BUSINESS_IDENTIFY_VERIFY_SUCCESS, student);
             }
             default -> {
                 return Result.error();
@@ -84,24 +108,21 @@ public class OpenController {
 
     @Operation(summary = "获取学院和专业",
             description = "传的是所有的学院和对应专业,在前端进行筛选后展示,可以用于学生注册选和学院管理员查看")
-    @GetMapping("get-all-collegeAndMajors")
-    public Result selectAllCollegeAndMajor(){
+    @GetMapping("list-all-colleges-majors")
+    public Result listAllCollegesAndMajor(){
         List<CollegeAndMajors> allCollegeAndMajors = basicDataService.selectAllCollegeAndMajors();
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,allCollegeAndMajors);
     }
 
     @Operation(summary = "修改用户自己的密码",
             description = "用户修改自己的密码,系统直接获取用户id来修改,超级管理员不能修改")
-    @PutMapping("change-self-password")
-    public Result changeSelfPassword(@RequestBody String newPassword, HttpServletRequest request){
+    @PutMapping("change-self-password/{newPassword}")
+    public Result changeSelfPassword(@PathVariable String newPassword, HttpServletRequest request){
         Long userId= (Long) jwtComponent.getData(request.getHeader("token"),"uid");
         if(userManagerService.selectUserById(userId).getRole().equals(RecUser.ROLE_ADMIN)){
             throw new BusinessException(Code.BUSINESS_IDENTIFY_NOT_VERIFY);
         }
-        userManagerService.changeUserPassword(
-                ChangePasswordDTO.builder()
-                        .id(userId)
-                        .password(newPassword).build());
+        userManagerService.changeUserPassword(userId,newPassword);
         return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
     }
 

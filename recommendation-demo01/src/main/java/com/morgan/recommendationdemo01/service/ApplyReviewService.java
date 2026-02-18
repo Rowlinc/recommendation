@@ -13,9 +13,9 @@ public interface ApplyReviewService {
 
     void changeApplyCourse(ApplyScoreDTO applyScoreDTO,Long teacherId);
 
-    ApplyForShowDTO insertApply(Long userId,Long nodeId);
+    void insertApply(Long userId,Long nodeId);
 
-    void insertDoc(InsertDocDTO insertDocDTO);
+//    void insertDoc(InsertDocDTO insertDocDTO);
 
     Long selectUserIdByApplyId(Long applyId);
 
@@ -35,7 +35,7 @@ public interface ApplyReviewService {
 
     void openDoc(RecDoc doc, HttpServletResponse response) throws IOException;
 
-    ApplyAndDocs selectApplyAndDocsByNodeIdAndUserId(Long nodeId,Long userId);
+//    ApplyAndDocs selectApplyAndDocsByNodeIdAndUserId(Long nodeId,Long userId);
 
     void toReviewing(Long applyId);
 

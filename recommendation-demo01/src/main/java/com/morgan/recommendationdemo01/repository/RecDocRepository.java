@@ -12,10 +12,10 @@ import java.util.List;
 
 @Repository
 public interface RecDocRepository extends CrudRepository<RecDoc,Long> {
-    @Query(value = "select id,apply_id,name,path from rec_doc where apply_id=:#{#applyId}",resultSetExtractorClass = DocsExtractor.class)
+    @Query(value = "select id,apply_id,name,path from rec_doc where apply_id=:applyId",resultSetExtractorClass = DocsExtractor.class)
     List<DocForShowDTO> selectDocsByApplyId(Long applyId);
     @Modifying
-    @Query("delete from rec_doc where apply_id=:#{#applyId}")
+    @Query("delete from rec_doc where apply_id=:applyId")
     int deleteDocByApplyId(Long applyId);
     @Query("select * from rec_doc where name=:name and apply_id=:applyId")
     RecDoc findDocByNameAndApplyId(String name, Long applyId);

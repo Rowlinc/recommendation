@@ -1,7 +1,6 @@
 package com.morgan.recommendationdemo01.utils.converter;
 
 import com.morgan.recommendationdemo01.POJO.DO.RecApply;
-import com.morgan.recommendationdemo01.POJO.DTO.ApplyForShowDTO;
 import com.morgan.recommendationdemo01.POJO.DTO.ApplyScoreDTO;
 import org.springframework.stereotype.Component;
 
@@ -24,17 +23,5 @@ public class ApplyConvert {
             apply.setStatus(RecApply.STATUS_REVIEWED);
         }
         return apply;
-    }
-    public ApplyForShowDTO applyToApplyForShow(RecApply apply){
-        if (apply==null) return null;
-        return ApplyForShowDTO.builder()
-                .id(apply.getId())
-                .userId(apply.getUserId())
-                .nodeId(apply.getNodeId())
-                .rootNodeId(apply.getRootNodeId())
-                .name(apply.getName())
-                .course(apply.getCourse())
-                .status(apply.getStatus())
-                .rejectReason(apply.getRejectReason()).build();
     }
 }

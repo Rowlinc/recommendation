@@ -10,9 +10,6 @@ import com.morgan.recommendationdemo01.component.exception.BusinessException;
 import com.morgan.recommendationdemo01.component.exception.Code;
 import com.morgan.recommendationdemo01.repository.*;
 import com.morgan.recommendationdemo01.service.RuleConfigService;
-import com.morgan.recommendationdemo01.utils.converter.BroadConverter;
-import com.morgan.recommendationdemo01.utils.converter.NodeConverter;
-import com.morgan.recommendationdemo01.utils.converter.RuleConverter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,9 +26,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class RuleConfigServiceImpl implements RuleConfigService {
-    private final NodeConverter nodeConverter;
-    private final RuleConverter ruleConverter;
-    private final BroadConverter broadConverter;
 
     private final RecNodeRepository nodeRepository;
     private final RecRelaRepository relaRepository;
@@ -59,7 +53,12 @@ public class RuleConfigServiceImpl implements RuleConfigService {
     @Transactional
     @Override
     public void insertNode(InsertNodeDTO insertNodeDTO){
-        RecNode node=nodeConverter.insertNodeToNode(insertNodeDTO);
+        RecNode node=RecNode.builder()
+                .name(insertNodeDTO.getName())
+                .maxCount(insertNodeDTO.getMaxCount())
+                .maxCourse(insertNodeDTO.getMaxCourse())
+                .broadId(insertNodeDTO.getBroadId())
+                .description(insertNodeDTO.getDescription()).build();
         node  = nodeRepository.save(node);
 
         //添加完指标点之后添加指标点关系,若InsertNodeDTO的parentId为null说明没有父节点也就是这个节点是根节点,把他的parentId值赋值为0
@@ -150,12 +149,17 @@ public class RuleConfigServiceImpl implements RuleConfigService {
     /**
      * 添加分数规则
      */
+    @Transactional
     @Override
     public void insertRules(List<InsertRuleDTO> insertRuleDTOs) {
         List<RecCountRule> rules =new ArrayList<>();
         BigDecimal sum=new BigDecimal(0);
         for (InsertRuleDTO insertRuleDTO:insertRuleDTOs){
-            rules.add(ruleConverter.insertRuleToRule(insertRuleDTO));
+            rules.add(RecCountRule.builder()
+                    .name(insertRuleDTO.getName())
+                    .proportion(insertRuleDTO.getProportion())
+                    .broadId(insertRuleDTO.getBroadId())
+                    .description(insertRuleDTO.getDescription()).build());
             sum=sum.add(insertRuleDTO.getProportion());
         }
         if(sum.compareTo(BigDecimal.ONE)!=0){
@@ -173,7 +177,12 @@ public class RuleConfigServiceImpl implements RuleConfigService {
         List<RecCountRule> recCountRules = ruleRepository.selectByBroadId(broadId);
         List<RuleForShowDTO> ruleForShowDTOs=new ArrayList<>();
         for (RecCountRule rule:recCountRules){
-            ruleForShowDTOs.add(ruleConverter.ruleToRuleForShow(rule));
+            ruleForShowDTOs.add(RuleForShowDTO.builder()
+                    .id(rule.getId())
+                    .name(rule.getName())
+                    .proportion(rule.getProportion())
+                    .broadId(rule.getBroadId())
+                    .description(rule.getDescription()).build());
         }
         return ruleForShowDTOs;
     }
@@ -209,13 +218,20 @@ public class RuleConfigServiceImpl implements RuleConfigService {
         return roots;
     }
 
+    /**
+     * 获取学院所有的大类和规则及指标点
+     * @param collegeId
+     * @return
+     */
     @Override
     public List<BroadAndRulesAndNodes> getAllBroadsAndRulesAndNodes(Long collegeId) {
         List<RecBroad> recBroads = broadRepository.selectByCollegeId(collegeId);
         List<BroadAndRulesAndNodes> broads =new ArrayList<>();
         for(RecBroad broad: recBroads){
-            BroadForShowDTO broadForShowDTO = broadConverter.broadToBroadForShow(broad);
-            System.out.println("broad的值"+broadForShowDTO);
+            BroadForShowDTO broadForShowDTO = BroadForShowDTO.builder()
+                    .id(broad.getId())
+                    .name(broad.getName())
+                    .collegeId(broad.getCollegeId()).build();
             List<RuleForShowDTO> ruleForShowDTOS = selectRulesByBroadId(broadForShowDTO.getId());
             List<TreeNode> treeNodes = selectNodesByBroadId(broadForShowDTO.getId());
             BroadAndRulesAndNodes broadAndRulesAndNodes=BroadAndRulesAndNodes.builder()

@@ -16,7 +16,7 @@ public interface RecHistoryRepository extends CrudRepository<RecHistory,Long> {
                u.name as teacher_name, h.course as course, h.suggestion as suggestion,
                h.create_time as score_time
            from rec_history h join rec_user u on h.user_id=u.id 
-           where h.apply_id=:#{#applyId} order by h.create_time desc"""
+           where h.apply_id=:applyId order by h.create_time desc"""
            , resultSetExtractorClass = HistoryExtractor.class)
     List<HistoryForShowDTO> selectScoreHistoryByApplyId(Long applyId);
 }

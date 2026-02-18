@@ -1,6 +1,6 @@
 package com.morgan.recommendationdemo01.service.impl;
 
-import com.morgan.recommendationdemo01.POJO.DTO.InsertCollegeAdminDTO;
+import com.morgan.recommendationdemo01.POJO.DTO.AdminReq;
 import com.morgan.recommendationdemo01.service.UserManagerService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ class UserManagerServiceImplTest {
     @Test
     void insertCollegeAdmin() {
         userManagerService.insertCollegeAdmin(
-                InsertCollegeAdminDTO.builder()
+                AdminReq.builder()
                         .account("college_account")
                         .password("college_account")
                         .name("学院管理员1号")
@@ -43,7 +43,7 @@ class UserManagerServiceImplTest {
     @Test
     void changeCollegeAdmin() {
         userManagerService.changeCollegeAdmin(
-                InsertCollegeAdminDTO.builder()
+                AdminReq.builder()
                         .account("college_account2")
                         .password("college_account2")
                         .name("学院管理员2号")

@@ -6,7 +6,7 @@ import com.morgan.recommendationdemo01.POJO.DTO.*;
 import java.util.List;
 
 public interface UserManagerService {
-    void changeUserPassword(ChangePasswordDTO changePasswordDTO);
+    void changeUserPassword(Long userId,String password);
 
     List<Long> selectBroadIdsByUserId(Long userId);
 
@@ -16,11 +16,11 @@ public interface UserManagerService {
 
     UserBasicMessageDTO selectBasicMessageByAccount(String account);
 
-    CollegeAdminForShowDTO selectCollegeAdminByAccount(String account);
-
-    TeacherForShowDTO selectTeacherByAccount(String account);
-
-    StudentForShowDTO selectStudentByAccount(String account);
+//    CollegeAdminForShowDTO selectCollegeAdminByAccount(String account);
+//
+//    TeacherForShowDTO selectTeacherByAccount(String account);
+//
+//    StudentForShowDTO selectStudentByAccount(String account);
 
     RecUser selectUserById(Long userId);
 
@@ -28,11 +28,11 @@ public interface UserManagerService {
 
     void resetUserPassword(Long userId);
 
-    CollegeAdminForShowDTO insertCollegeAdmin(InsertCollegeAdminDTO collegeAdmin);
+    void insertCollegeAdmin(AdminReq collegeAdmin);
 
-    CollegeAdminForShowDTO changeCollegeAdmin(InsertCollegeAdminDTO newCollegeAdmin);
+//    CollegeAdminForShowDTO changeCollegeAdmin(AdminReq newCollegeAdmin);
 
-    TeacherDTO insertTeacher(InsertTeacherDTO teacher);
+    void insertTeacher(AdminReq newTeacher,Long broadId);
 
     void insertStudent(InsertStudentDTO student);
 
@@ -40,27 +40,29 @@ public interface UserManagerService {
 
     RecUser login(UserLoginDTO loginDTO);
 
-    List<BroadAndStudents> selectAllBroadAndStudentsByCollegeId(Long collegeId);
+//    List<BroadAndStudents> selectAllBroadAndStudentsByCollegeId(Long collegeId);
 
     List<BroadAndMajors> selectAllBroadsAndMajorsByCollegeId(Long collegeId);
 
-    List<BroadAndStudents> selectAllBroadAndStudentsByTeacherId(Long teacherId);
+//    List<BroadAndStudents> selectAllBroadAndStudentsByTeacherId(Long teacherId);
 
     List<BroadAndTeachers> selectAllBroadsAndTeachersByCollegeId(Long collegeId);
 
-    List<TeacherDTO> selectAllTeachersByCollegeId(Long collegeId);
+//    List<TeacherDTO> selectAllTeachersByCollegeId(Long collegeId);
 
-    List<BroadAndStudentsAndTeacherDTO> selectAllTeacherByCollegeId(Long collegeId, List<BroadAndStudents> broadAndStudents);
+//    List<BroadAndStudentsAndTeacherDTO> selectAllTeacherByCollegeId(Long collegeId, List<BroadAndStudents> broadAndStudents);
 
     void deleteTeacher(Long teacherId);
 
     void changeTeacher(ChangeTeacherDTO changeTeacherDTO);
 
-    void deleteTeacherInBroad(DeleteTeacherInBroadDTO deleteTeacherInBroadDTO);
+    void deleteTeacherPermission(Long teacherId,Long broadId);
 
     List<RootNodeDTO> selectRootNodeAndApplyByStudentId(Long studentId);
 
-    List<StudentResp> findStudentsByBroadId(Long broadId);
+//    List<StudentResp> findStudentsByBroadId(Long broadId);
+
+    List<StudentResp> findStudentsByMajorId(Long majorId);
 
     StudentResp findStudentAllMessageById(Long studentId);
 }

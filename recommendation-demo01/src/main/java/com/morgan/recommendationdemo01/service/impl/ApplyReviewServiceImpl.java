@@ -18,7 +18,6 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
-import java.net.BindException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -81,15 +80,12 @@ public class ApplyReviewServiceImpl implements ApplyReviewService {
      * 学生添加一条申请
      */
     @Override
-    public ApplyForShowDTO insertApply(Long userId, Long nodeId) {
+    public void insertApply(Long userId, Long nodeId) {
+        RecApply apply1 = applyRepository.selectApplyByUserIdAndNodeId(userId, nodeId);
+        if(apply1!=null){
+            throw new BusinessException(Code.BUSINESS_SQL_REPEAT_INSERT);
+        }
         List<String> names = relaRepository.selectAncestorNameByNodeIdDESC(nodeId);
-//        StringBuilder name1= new StringBuilder();
-//        for (String tempName:names){
-//            if (tempName!=null){
-//                name1.append(tempName);
-//            }
-//        }
-//        String name=name1.toString();
         String name=String.join("-",names);
         Long rootNodeId = relaRepository.selectRootNodeIdByNodeId(nodeId);
         if(rootNodeId==null)rootNodeId=nodeId;
@@ -99,32 +95,31 @@ public class ApplyReviewServiceImpl implements ApplyReviewService {
                 .rootNodeId(rootNodeId)
                 .name(name)
                 .status(RecApply.STATUS_REVIEWING).build();
-        apply=applyRepository.save(apply);
-        return applyConvert.applyToApplyForShow(apply);
+        applyRepository.save(apply);
     }
 
-    /**
-     * 给申请添加材料文件
-     * name:提交项全名称-学生文件名称
-     * path:学院名/大类名/专业名/学生账户-学生姓名
-     */
-    @Transactional
-    @Override
-    public void insertDoc(InsertDocDTO insertDocDTO) {
-        InsertDocMessageDTO insertDocMessageDTO = applyRepository.selectApplyMessageByApplyId(insertDocDTO.getApplyId());
-        insertDocDTO.setDocName(insertDocMessageDTO.getApplyNodeName() +"-"+ insertDocDTO.getDocName());
-        String path= insertDocMessageDTO.getCollegeName() + "/" +
-                insertDocMessageDTO.getBroadName() + "/" +
-                insertDocMessageDTO.getMajorName() + "/" +
-                insertDocMessageDTO.getStudentAccount() + "-" +
-                insertDocMessageDTO.getStudentName();
-        RecDoc doc=RecDoc.builder()
-                .applyId(insertDocDTO.getApplyId())
-                .name(insertDocDTO.getDocName())
-                .path(path).build();
-        docRepository.save(doc);
-        saveFile();
-    }
+//    /**
+//     * 给申请添加材料文件
+//     * name:提交项全名称-学生文件名称
+//     * path:学院名/大类名/专业名/学生账户-学生姓名
+//     */
+//    @Transactional
+//    @Override
+//    public void insertDoc(InsertDocDTO insertDocDTO) {
+//        InsertDocMessageDTO insertDocMessageDTO = applyRepository.selectApplyMessageByApplyId(insertDocDTO.getApplyId());
+//        insertDocDTO.setDocName(insertDocMessageDTO.getApplyNodeName() +"-"+ insertDocDTO.getDocName());
+//        String path= insertDocMessageDTO.getCollegeName() + "/" +
+//                insertDocMessageDTO.getBroadName() + "/" +
+//                insertDocMessageDTO.getMajorName() + "/" +
+//                insertDocMessageDTO.getStudentAccount() + "-" +
+//                insertDocMessageDTO.getStudentName();
+//        RecDoc doc=RecDoc.builder()
+//                .applyId(insertDocDTO.getApplyId())
+//                .name(insertDocDTO.getDocName())
+//                .path(path).build();
+//        docRepository.save(doc);
+//        saveFile();
+//    }
 
     @Override
     public Long selectUserIdByApplyId(Long applyId) {
@@ -155,7 +150,10 @@ public class ApplyReviewServiceImpl implements ApplyReviewService {
     @Override
     public void deleteApply(Long applyId) {
         docRepository.deleteDocByApplyId(applyId);
-        applyRepository.deleteApplyById(applyId);
+        int i = applyRepository.deleteApplyById(applyId);
+        if(i==0){
+            throw new BusinessException(Code.BUSINESS_SQL_FAIL_TO_DELETE);
+        }
     }
 
     /**
@@ -228,12 +226,6 @@ public class ApplyReviewServiceImpl implements ApplyReviewService {
         //若apply当前状态为被驳回则修改为审核中
         applyRepository.updateToReviewingIfRejected(recDoc.getApplyId());
     }
-
-
-    /**
-     * 保存文件到指定位置
-     */
-    private void saveFile(){}
 
     /**
      * 检查申请项是否审核完毕
@@ -337,14 +329,14 @@ public class ApplyReviewServiceImpl implements ApplyReviewService {
         // try-with-resources会自动关闭inputStream和outputStream
     }
 
-    /**
-     * 查询某指标点下的申请和文件
-     */
-    @Override
-    public ApplyAndDocs selectApplyAndDocsByNodeIdAndUserId(Long nodeId,Long userId) {
-        if(nodeId==null)throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);
-        return applyRepository.selectApplyAndDocsByNodeIdAndUserId(nodeId,userId);
-    }
+//    /**
+//     * 查询某指标点下的申请和文件
+//     */
+//    @Override
+//    public ApplyAndDocs selectApplyAndDocsByNodeIdAndUserId(Long nodeId,Long userId) {
+//        if(nodeId==null)throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);
+//        return applyRepository.selectApplyAndDocsByNodeIdAndUserId(nodeId,userId);
+//    }
 
     /**
      * 将审核状态改为未审核,并把原有的分数清空
@@ -381,7 +373,7 @@ public class ApplyReviewServiceImpl implements ApplyReviewService {
         verifiedHistoryRepository.save(RecVerifiedHistory.builder()
                 .studentId(recVerified.getId())
                 .userId(UserIdHolder.getUserId())
-                .comment(recVerified.getComment()).build());
+                .comment("修改为未评审").build());
     }
 
 }

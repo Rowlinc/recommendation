@@ -9,7 +9,6 @@ import com.morgan.recommendationdemo01.service.BasicDataService;
 import com.morgan.recommendationdemo01.service.UserManagerService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -26,11 +25,11 @@ public class SuperAdminController {
 
     @Operation(summary = "添加学院",
             description = "添加学院,返回值是刚添加的学院信息")
-    @PostMapping("insert-college")
-    public Result insertCollege(@RequestBody InsertCollegeDTO college){
-        if (college==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        CollegeForShowDTO collegeForShowDTO= basicDataService.insertCollege(college);
-        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS,collegeForShowDTO);
+    @PostMapping("add-college/{name}")
+    public Result addCollege(@PathVariable String name){
+        if (name==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        basicDataService.insertCollege(name);
+        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS);
     }
 
     @Operation(summary = "删除学院",
@@ -43,39 +42,37 @@ public class SuperAdminController {
 
     @Operation(summary = "修改学院",
             description = "修改学院的名称")
-    @PutMapping("change-college-name")
-    public Result changeCollegeName(@RequestBody CollegeForShowDTO collegeForShowDTO){
-        if (collegeForShowDTO==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        CollegeForShowDTO collegeBack = basicDataService.changeCollegeById(collegeForShowDTO);
-        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS,collegeBack);
+    @PutMapping("change-college-name/{collegeId}/{name}")
+    public Result changeCollegeName(@PathVariable Long collegeId,@PathVariable String name){
+        if (collegeId==null||name==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        basicDataService.changeCollegeById(collegeId,name);
+        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
     }
 
-    @Operation(summary = "获取所有学院信息",
-            description = "学院信息也包括学院管理员的信息")
-    @GetMapping("select-all-college")
-    public Result selectAllCollege(){
+    @Operation(summary = "获取所有学院和学院管理员信息")
+    @GetMapping("list-all-colleges-and-admins")
+    public Result listAllCollegesAndAdmins(){
         List<CollegeAndAdmin> colleges=basicDataService.selectAllCollegeAndAdmin();
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,colleges);
     }
 
     @Operation(summary = "添加学院管理员",
             description = "给学院添加管理员,返回的是刚添加的学院管理员的信息")
-    @PostMapping("insert-admin-to-college")
-    public Result insertAdminToCollege(@RequestBody InsertCollegeAdminDTO insertCollegeAdminDTO){
-        System.out.println(insertCollegeAdminDTO);
-        if (insertCollegeAdminDTO==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        CollegeAdminForShowDTO collegeAdmin = userManagerService.insertCollegeAdmin(insertCollegeAdminDTO);
-        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS,collegeAdmin);
+    @PostMapping("add-admin")
+    public Result addAdmin(@RequestBody AdminReq admin){
+        if (admin ==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        userManagerService.insertCollegeAdmin(admin);
+        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS);
     }
 
-    @Operation(summary = "更换学院管理员",
-            description = "给学院更换管理员,返回的是新的的学院管理员的信息")
-    @PostMapping("change-college-admin")
-    public Result changeAdminToCollege(@RequestBody InsertCollegeAdminDTO insertCollegeAdminDTO){
-        if (insertCollegeAdminDTO==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        CollegeAdminForShowDTO collegeAdmin = userManagerService.changeCollegeAdmin(insertCollegeAdminDTO);
-        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS,collegeAdmin);
-    }
+//    @Operation(summary = "更换学院管理员",
+//            description = "给学院更换管理员,返回的是新的的学院管理员的信息")
+//    @PostMapping("change-college-admin")
+//    public Result changeAdminToCollege(@RequestBody AdminReq adminReqDTO){
+//        if (adminReqDTO ==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+//        CollegeAdminForShowDTO collegeAdmin = userManagerService.changeCollegeAdmin(adminReqDTO);
+//        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS,collegeAdmin);
+//    }
 
     @Operation(summary = "删除某个学院管理员")
     @DeleteMapping("delete-college-admin/{collegeAdminId}")

@@ -2,9 +2,21 @@ POST http://localhost:8080/api/open/login
 Content-Type: application/json
 
 {
-  "account": "2023211454",
+  "account": "2005000001",
   "password": "Songyiming123"
 }
+
+###
+DELETE http://localhost:8080/api/students/delete-apply/1474005730664095744
+token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjE0NzM5OTkyNjI4NTQzODk3NjAsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzcxNTA4NTY1LCJleHAiOjE3NzE1OTQ5NjV9.iXGEOoQ6X4R-zwiDsBbnYM3Qbv_LpRtw4DZpLVLkdaA
+Content-Type: application/json
+
+
+
+
+
+
+
 
 ###
 //获取所有根指标点

@@ -19,11 +19,12 @@ public interface RecCollegeRepository extends CrudRepository<RecCollege,Long> {
             ,resultSetExtractorClass = CollegeAndAdminExtractor.class)
     List<CollegeAndAdmin> selectAllCollegeAndAdmin();
     @Modifying
-    @Query("delete from rec_college where id=:#{#collegeId}")
+    @Query("delete from rec_college where id=:collegeId")
     int deleteCollegeById(Long collegeId);
     @Modifying
-    @Query("update rec_college set name=:#{#college.name} where id=:#{#college.id}")
-    int changeCollegeById(RecCollege college);
-    @Query("select * from rec_college where id=:#{#collegeId}")
-    RecCollege selectById(Long collegeId);
+    @Query("update rec_college set name=:name where id=:collegeId")
+    int changeCollegeById(Long collegeId,String name);
+
+//    @Query("select * from rec_college where id=:#{#collegeId}")
+//    RecCollege selectById(Long collegeId);
 }

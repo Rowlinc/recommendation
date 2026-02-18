@@ -11,10 +11,7 @@ import com.morgan.recommendationdemo01.controller.SuperAdminController;
 import com.morgan.recommendationdemo01.repository.RecBroadRepository;
 import com.morgan.recommendationdemo01.repository.RecMajorRepository;
 import com.morgan.recommendationdemo01.service.BasicDataService;
-import com.morgan.recommendationdemo01.utils.converter.BroadConverter;
 import com.morgan.recommendationdemo01.repository.RecCollegeRepository;
-import com.morgan.recommendationdemo01.utils.converter.CollegeConverter;
-import com.morgan.recommendationdemo01.utils.converter.MajorConvert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
@@ -23,7 +20,6 @@ import org.springframework.dao.InvalidDataAccessResourceUsageException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,9 +34,6 @@ public class BasicDataServiceImpl implements BasicDataService {
     private final RecMajorRepository majorRepository;
     private final RecBroadRepository broadRepository;
 
-    private final CollegeConverter collegeConverter;
-    private final BroadConverter broadConvert;
-    private final MajorConvert majorConvert;
     /**
      * 添加学院
      * 超级管理员{@link SuperAdminController}拥有此功能权限
@@ -49,10 +42,8 @@ public class BasicDataServiceImpl implements BasicDataService {
      * @throws DataAccessException             数据库连接失败的时候可能出现这种被spring包装的异常
      */
     @Override
-    public CollegeForShowDTO insertCollege(InsertCollegeDTO insertCollegeDTO){
-        RecCollege recCollege= collegeConverter.insertCollegeToCollege(insertCollegeDTO);
-        recCollege= collegeRepository.save(recCollege);
-        return collegeConverter.collegeToCollegeForShow(recCollege);
+    public void insertCollege(String name){
+        collegeRepository.save(RecCollege.builder().name(name).build());
     }
     /**
      * 查询当前存在的所有学院信息(包括学院管理员)
@@ -83,22 +74,18 @@ public class BasicDataServiceImpl implements BasicDataService {
      * @throws DataAccessException                     数据库可能连接失败
      */
     @Override
-    public CollegeForShowDTO changeCollegeById(CollegeForShowDTO collegeForShowDTO){
-        RecCollege college= collegeConverter.collegeForShowToCollege(collegeForShowDTO);
-        if(collegeRepository.changeCollegeById(college)==0) {
+    public void changeCollegeById(Long collegeId,String name){
+        if(collegeRepository.changeCollegeById(collegeId,name)==0) {
             throw new BusinessException(Code.BUSINESS_SQL_FAIL_TO_UPDATE);
         }
-        //这里college其实已经在当一个新的对象用了,只不过不想新创了就吧已经没用的对象拿过来用了
-        college= collegeRepository.selectById(college.getId());
-        return collegeConverter.collegeToCollegeForShow(college);
     }
 
     /**
      * 修改大类的名字
      */
     @Override
-    public void changeBroadById(ChangeBroadDTO changeBroadDTO) {
-        int i = broadRepository.changeBroadById(changeBroadDTO);
+    public void changeBroadById(Long broadId,String name) {
+        int i = broadRepository.changeBroadById(broadId,name);
         if(i==0)throw new BusinessException(Code.BUSINESS_SQL_FAIL_TO_UPDATE);
     }
 
@@ -106,8 +93,8 @@ public class BasicDataServiceImpl implements BasicDataService {
      * 修改专业的名字
      */
     @Override
-    public void changeMajorById(ChangeMajorDTO changeMajorDTO) {
-        int i = majorRepository.changeMajorById(changeMajorDTO);
+    public void changeMajorById(Long majorId,String name) {
+        int i = majorRepository.changeMajorById(majorId,name);
         if(i==0)throw new BusinessException(Code.BUSINESS_SQL_FAIL_TO_UPDATE);
     }
 
@@ -128,10 +115,9 @@ public class BasicDataServiceImpl implements BasicDataService {
      * @throws DataAccessException             数据库连接失败的时候可能出现这种被spring包装的异常
      */
     @Override
-    public BroadForShowDTO insertBroad(InsertBroadDTO insertBroadDTO) {
-        RecBroad recBroad=broadConvert.insertBroadToBroad(insertBroadDTO);
-        recBroad= broadRepository.save(recBroad);
-        return broadConvert.broadToBroadForShow(recBroad);
+    public void insertBroad(Long collegeId,String name) {
+        RecBroad recBroad=RecBroad.builder().name(name).collegeId(collegeId).build();
+        broadRepository.save(recBroad);
     }
 
     /**
@@ -139,10 +125,9 @@ public class BasicDataServiceImpl implements BasicDataService {
      * @return 刚刚添加的专业对象
      */
     @Override
-    public MajorForShowDTO insertMajor(InsertMajorDTO insertMajorDTO) {
-        RecMajor recMajor =majorConvert.insertMajorToMajor(insertMajorDTO);
-        recMajor = majorRepository.save(recMajor);
-        return majorConvert.majorToMajorForShow(recMajor);
+    public void insertMajor(Long broadId,String name) {
+        RecMajor recMajor =RecMajor.builder().broadId(broadId).name(name).build();
+        majorRepository.save(recMajor);
     }
 
     /**
@@ -151,7 +136,7 @@ public class BasicDataServiceImpl implements BasicDataService {
     @Override
     public BroadForShowDTO selectBroadByBroadId(Long broadId) {
         RecBroad recBroad = broadRepository.selectByBroadId(broadId);
-        return broadConvert.broadToBroadForShow(recBroad);
+        return BroadForShowDTO.builder().id(recBroad.getId()).name(recBroad.getName()).collegeId(recBroad.getCollegeId()).build();
     }
 
     /**
@@ -188,8 +173,18 @@ public class BasicDataServiceImpl implements BasicDataService {
         }
     }
 
+//    @Override
+//    public List<MajorForShowDTO> selectMajorsByBroadId(Long broadId) {
+//        return majorRepository.selectMajorsByBroadId(broadId);
+//    }
+
     @Override
-    public List<MajorForShowDTO> selectMajorsByBroadId(Long broadId) {
-        return majorRepository.selectMajorsByBroadId(broadId);
+    public List<BroadAndMajors> selectBroadsAndMajorsByUserId(Long userId) {
+        return broadRepository.selectBroadsAndMajorsByUserId(userId);
+    }
+
+    @Override
+    public Long selectBroadIdByMajorId(Long majorId) {
+        return majorRepository.selectById(majorId).getBroadId();
     }
 }

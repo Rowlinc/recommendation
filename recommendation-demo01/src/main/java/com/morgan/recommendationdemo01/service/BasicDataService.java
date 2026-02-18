@@ -5,23 +5,23 @@ import com.morgan.recommendationdemo01.POJO.DTO.*;
 import java.util.List;
 
 public interface BasicDataService {
-    CollegeForShowDTO insertCollege(InsertCollegeDTO insertCollegeDTO);
+    void insertCollege(String name);
 
     List<CollegeAndAdmin> selectAllCollegeAndAdmin();
 
     void deleteCollegeById(Long collegeId);
 
-    CollegeForShowDTO changeCollegeById(CollegeForShowDTO collegeForShowDTO);
+    void changeCollegeById(Long college,String name);
 
-    void changeBroadById( ChangeBroadDTO changeBroadDTO);
+    void changeBroadById( Long broadId,String name);
 
-    void changeMajorById( ChangeMajorDTO changeMajorDTO);
+    void changeMajorById(Long majorId,String name);
 
     List<CollegeAndMajors> selectAllCollegeAndMajors();
 
-    BroadForShowDTO insertBroad(InsertBroadDTO insertBroadDTO);
+    void insertBroad(Long collegeId,String name);
 
-    MajorForShowDTO insertMajor(InsertMajorDTO insertMajorDTO);
+    void insertMajor(Long broadId,String name);
 
     BroadForShowDTO selectBroadByBroadId(Long broadId);
 
@@ -31,5 +31,9 @@ public interface BasicDataService {
 
     void deleteMajor(Long majorId);
 
-    List<MajorForShowDTO> selectMajorsByBroadId(Long broadId);
+//    List<MajorForShowDTO> selectMajorsByBroadId(Long broadId);
+
+    List<BroadAndMajors> selectBroadsAndMajorsByUserId(Long userId);
+
+    Long selectBroadIdByMajorId(Long majorId);
 }

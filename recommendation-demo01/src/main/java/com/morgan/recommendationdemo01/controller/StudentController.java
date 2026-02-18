@@ -1,6 +1,5 @@
 package com.morgan.recommendationdemo01.controller;
 
-import com.morgan.recommendationdemo01.POJO.DO.RecDoc;
 import com.morgan.recommendationdemo01.POJO.DO.RecUser;
 import com.morgan.recommendationdemo01.POJO.DTO.*;
 import com.morgan.recommendationdemo01.POJO.VO.Result;
@@ -9,16 +8,13 @@ import com.morgan.recommendationdemo01.component.exception.BusinessException;
 import com.morgan.recommendationdemo01.component.exception.Code;
 import com.morgan.recommendationdemo01.repository.RecApplyRepository;
 import com.morgan.recommendationdemo01.repository.RecDocRepository;
-import com.morgan.recommendationdemo01.repository.RecUserRepository;
 import com.morgan.recommendationdemo01.service.ApplyReviewService;
 import com.morgan.recommendationdemo01.service.RuleConfigService;
 import com.morgan.recommendationdemo01.service.UserManagerService;
 import com.morgan.recommendationdemo01.utils.UserIdHolder;
-import com.sun.source.tree.Tree;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -47,18 +43,18 @@ public class StudentController {
 
     @Operation(summary = "添加申请",
             description = "添加一条申请")
-    @PostMapping("insert-apply/{nodeId}")
-    public Result insertApply(@PathVariable Long nodeId){
+    @PostMapping("add-apply/{nodeId}")
+    public Result addApply(@PathVariable Long nodeId){
         checkPermission(ruleConfigService.selectBroadIdByNodeId(nodeId));
 
-        ApplyForShowDTO apply=applyReviewService.insertApply(UserIdHolder.getUserId(),nodeId);
-        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS,apply);
+        applyReviewService.insertApply(UserIdHolder.getUserId(),nodeId);
+        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS);
     }
 
-    @Operation(summary = "获取某个一级指标点下的所有的指标点,以树形链表的形式送给前端",
+    @Operation(summary = "获取某个根指标点下的所有的指标点,以树形链表的形式送给前端",
             description = "用于学生添加申请时")
-    @GetMapping("find-all-node/{rootId}")
-    public Result findAllNodes(@PathVariable Long rootId){
+    @GetMapping("list-all-son-nodes/{rootId}")
+    public Result listAllSonNodes(@PathVariable Long rootId){
         Long broadId=ruleConfigService.selectBroadIdByNodeId(rootId);
         checkPermission(broadId);
 
@@ -66,32 +62,19 @@ public class StudentController {
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,sonTree);
     }
 
-    /**
-     * 有问题,后面需要修改
-     */
-    @Operation(summary = "添加一项材料",
-            description = "添加一项材料,注意是文件材料,不是用json传的")
-    @PostMapping("insert-doc")
-    public Result insertDoc(@RequestBody InsertDocDTO insertDocDTO){
-        if (insertDocDTO==null){throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
-        checkPermission(applyReviewService.selectBroadIdByApplyId(insertDocDTO.getApplyId()));
-
-        applyReviewService.insertDoc(insertDocDTO);
-        return Result.success(Code.BUSINESS_SQL_INSERT_SUCCESS);
-    }
-
     @Operation(summary = "获取第一级指标点",
             description = "先获取第一级指标点,以及第一级指标点下所有的申请")
-    @GetMapping("find-root-and-apply")
-    public Result selectRootAndApply(){
+    @GetMapping("list-roots-and-applies")
+    public Result listRootsAndApplies(){
         Long studentId=UserIdHolder.getUserId();
         List<RootNodeDTO> rootNodeDTOS = userManagerService.selectRootNodeAndApplyByStudentId(studentId);
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,rootNodeDTOS);
     }
 
+    //这条暂时没想好怎么用
     @Operation(summary = "获取某个申请的打分记录")
-    @GetMapping("select-apply-score-history/{applyId}")
-    public Result selectScoreHistory(@PathVariable Long applyId){
+    @GetMapping("list-apply-score-histories/{applyId}")
+    public Result listApplyScoreHistories(@PathVariable Long applyId){
         if(!applyReviewService.selectUserIdByApplyId(applyId).equals(UserIdHolder.getUserId())){
             throw new BusinessException(Code.BUSINESS_IDENTIFY_NOT_VERIFY);
         }
@@ -101,8 +84,8 @@ public class StudentController {
     }
 
     @Operation(summary = "获取某条申请下的所有材料")
-    @GetMapping("find-docs/{applyId}")
-    public Result selectDocs(@PathVariable Long applyId){
+    @GetMapping("list-docs-of-apply/{applyId}")
+    public Result listDocsOfApply(@PathVariable Long applyId){
         if (!applyReviewService.selectUserIdByApplyId(applyId).equals(UserIdHolder.getUserId())){
             throw  new BusinessException(Code.BUSINESS_IDENTIFY_NOT_VERIFY);
         }
@@ -122,7 +105,7 @@ public class StudentController {
         return Result.success(Code.BUSINESS_SQL_DELETE_SUCCESS);
     }
 
-    @Operation(summary = "往某条申请添加一个文件")
+    @Operation(summary = "往某条申请上传一个文件")
     @PostMapping("add-doc/{applyId}")
     public Result addDoc(@PathVariable Long applyId, MultipartFile file) throws IOException {
         if(!(applyReviewService.selectUserIdByApplyId(applyId).equals(UserIdHolder.getUserId())&&
