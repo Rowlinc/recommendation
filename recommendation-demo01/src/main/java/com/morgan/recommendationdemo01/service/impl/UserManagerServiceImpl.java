@@ -3,6 +3,7 @@ package com.morgan.recommendationdemo01.service.impl;
 import com.morgan.recommendationdemo01.POJO.DO.RecBroad;
 import com.morgan.recommendationdemo01.POJO.DO.RecUser;
 import com.morgan.recommendationdemo01.POJO.DO.RecUserToBroad;
+import com.morgan.recommendationdemo01.POJO.DO.RecVerified;
 import com.morgan.recommendationdemo01.POJO.DTO.*;
 import com.morgan.recommendationdemo01.component.exception.BusinessException;
 import com.morgan.recommendationdemo01.component.exception.Code;
@@ -21,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,6 +41,7 @@ public class UserManagerServiceImpl implements UserManagerService {
     private final RecApplyRepository applyRepository;
     private final RecBroadRepository broadRepository;
     private final RecRelaRepository relaRepository;
+    private final RecVerifiedRepository verifiedRepository;
 
     private final CommonService commonService;
     private final BroadConverter broadConverter;
@@ -188,7 +191,7 @@ public class UserManagerServiceImpl implements UserManagerService {
     public StudentForShowDTO selectStudentById(Long studentId) {
         RecUser user = selectUserById(studentId);
         Long broadId = selectBroadIdsByUserId(user.getId()).getFirst();
-        List<AppAndDocs> applyAndDocs = applyRepository.selectAppAndDocsByUserId(user.getId());
+        List<ApplyAndDocs> applyAndDocs = applyRepository.selectAppAndDocsByUserId(user.getId());
         return userConverter.userToStudentForShowDTO(user, broadId, applyAndDocs);
     }
 
@@ -270,7 +273,7 @@ public class UserManagerServiceImpl implements UserManagerService {
         return userConverter.userToTeacherDTO(teacher, broadIds,broadNames);
     }
     /**
-     * 添加学生并绑定大类
+     * 添加学生并绑定大类并绑定成绩认定
      * 学生{@link StudentController}有这个权限注册
      * 对基础方法{@link #insertUser,#insertUserToBroad}的扩展
      */
@@ -287,6 +290,15 @@ public class UserManagerServiceImpl implements UserManagerService {
                         .builder()
                         .userId(user.getId())
                         .broadId(broadId).build()
+        );
+        verifiedRepository.save(
+                RecVerified
+                        .builder()
+                        .id(user.getId())
+                        .score(BigDecimal.ZERO)
+                        .ranking(0)
+                        .comment(null)
+                        .verified(0).build()
         );
     }
 
@@ -446,5 +458,19 @@ public class UserManagerServiceImpl implements UserManagerService {
     public List<RootNodeDTO> selectRootNodeAndApplyByStudentId(Long studentId) {
         Long broadId = selectBroadIdsByUserId(studentId).getFirst();
         return relaRepository.selectRootNodeAndApplyByBroadId(broadId);
+    }
+
+    @Override
+    public List<StudentResp> findStudentsByBroadId(Long broadId) {
+        if(broadId==null)throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);
+        return userRepository.selectStudentsByBroadId(broadId);
+    }
+
+    /**
+     * 获取学生信息及终审信息
+     */
+    @Override
+    public StudentResp findStudentAllMessageById(Long studentId) {
+        return userRepository.selectStudentByStudentId(studentId);
     }
 }

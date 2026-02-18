@@ -59,4 +59,8 @@ public interface UserManagerService {
     void deleteTeacherInBroad(DeleteTeacherInBroadDTO deleteTeacherInBroadDTO);
 
     List<RootNodeDTO> selectRootNodeAndApplyByStudentId(Long studentId);
+
+    List<StudentResp> findStudentsByBroadId(Long broadId);
+
+    StudentResp findStudentAllMessageById(Long studentId);
 }

@@ -1,9 +1,10 @@
 package com.morgan.recommendationdemo01.repository;
 
 import com.morgan.recommendationdemo01.POJO.DO.RecApply;
-import com.morgan.recommendationdemo01.POJO.DTO.AppAndDocs;
+import com.morgan.recommendationdemo01.POJO.DTO.ApplyAndDocs;
 import com.morgan.recommendationdemo01.POJO.DTO.InsertDocMessageDTO;
 import com.morgan.recommendationdemo01.utils.extractor.AppAndDocsExtractor;
+import com.morgan.recommendationdemo01.utils.extractor.ApplyAndDocsExtractor;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -19,7 +20,7 @@ public interface RecApplyRepository extends CrudRepository<RecApply,Long> {
                 , a.reject_reason as reject_reason, d.id as doc_id, d.name as doc_full_name, d.path as doc_save_path
             from rec_apply a left join rec_doc d on a.id=d.apply_id where a.user_id=:#{#userId}"""
             ,resultSetExtractorClass = AppAndDocsExtractor.class)
-    List<AppAndDocs> selectAppAndDocsByUserId(Long userId);
+    List<ApplyAndDocs> selectAppAndDocsByUserId(Long userId);
     @Query("select n.broad_id from rec_apply a join rec_node n on a.node_id=n.id where a.id=:#{#applyId}")
     Long selectBroadIdByApplyId(Long applyId);
     @Modifying
@@ -58,5 +59,16 @@ public interface RecApplyRepository extends CrudRepository<RecApply,Long> {
     @Query("update rec_apply set status='reviewing',reject_reason=null where id=:applyId and status='rejected'")
     void updateToReviewingIfRejected(Long applyId);
 
+    @Query(value = """
+           select a.id as apply_id,a.user_id as user_id, a.node_id as node_id,a.root_node_id as root_node_id
+           ,a.name as apply_name,a.course as apply_course,a.status as apply_status,a.reject_reason as apply_reject_reason
+           ,d.id as doc_id, d.name as doc_name,d.path as doc_path
+           from rec_apply a left join rec_doc d on a.id=d.apply_id
+           where a.node_id=:nodeId and a.user_id=:userId""",resultSetExtractorClass = ApplyAndDocsExtractor.class)
+    ApplyAndDocs selectApplyAndDocsByNodeIdAndUserId(Long nodeId,Long userId);
+
+    @Modifying
+    @Query("update rec_apply set status='reviewing',course=null where id=:applyId")
+    int toReviewing(Long applyId);
 }
 

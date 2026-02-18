@@ -68,6 +68,7 @@ public class TeacherController {
         if (applyScoreDTO==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
         Long applyBroad=applyReviewService.selectBroadIdByApplyId(applyScoreDTO.getApplyId());
         checkPermission(applyBroad);
+        if(applyReviewService.isReviewed(applyScoreDTO.getApplyId())){throw new BusinessException(Code.BUSINESS_IS_REVIEWED);}
 
         applyReviewService.changeApplyCourse(applyScoreDTO, UserIdHolder.getUserId());
         return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);

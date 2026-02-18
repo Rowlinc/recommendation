@@ -254,4 +254,18 @@ public class RuleConfigServiceImpl implements RuleConfigService {
         }
     }
 
+    /**
+     * 修改节点
+     * @param nodeForShowDTO
+     */
+    @Override
+    public void changeNode(NodeForShowDTO nodeForShowDTO) {
+        RecNode recNode = nodeRepository.selectNodeById(nodeForShowDTO.getId());
+        recNode.setName(nodeForShowDTO.getName());
+        recNode.setMaxCount(nodeForShowDTO.getMaxCount());
+        recNode.setMaxCourse(nodeForShowDTO.getMaxCourse());
+        recNode.setDescription(nodeForShowDTO.getDescription());
+        nodeRepository.save(recNode);
+    }
+
 }

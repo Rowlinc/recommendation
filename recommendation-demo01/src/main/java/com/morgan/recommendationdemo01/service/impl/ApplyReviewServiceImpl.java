@@ -4,10 +4,7 @@ import com.morgan.recommendationdemo01.POJO.DO.*;
 import com.morgan.recommendationdemo01.POJO.DTO.*;
 import com.morgan.recommendationdemo01.component.exception.BusinessException;
 import com.morgan.recommendationdemo01.component.exception.Code;
-import com.morgan.recommendationdemo01.repository.RecApplyRepository;
-import com.morgan.recommendationdemo01.repository.RecDocRepository;
-import com.morgan.recommendationdemo01.repository.RecHistoryRepository;
-import com.morgan.recommendationdemo01.repository.RecRelaRepository;
+import com.morgan.recommendationdemo01.repository.*;
 import com.morgan.recommendationdemo01.service.ApplyReviewService;
 import com.morgan.recommendationdemo01.utils.UserIdHolder;
 import com.morgan.recommendationdemo01.utils.converter.ApplyConvert;
@@ -28,6 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 申请与审核服务
@@ -41,8 +39,11 @@ public class ApplyReviewServiceImpl implements ApplyReviewService {
     private final RecHistoryRepository historyRepository;
     private final RecRelaRepository relaRepository;
     private final RecDocRepository docRepository;
+    private final RecVerifiedRepository verifiedRepository;
+    private final RecVerifiedHistoryRepository verifiedHistoryRepository;
 
     private final ApplyConvert applyConvert;
+
 
     @Value("${file.root-directory}")
     private String rootDirectory;
@@ -334,6 +335,53 @@ public class ApplyReviewServiceImpl implements ApplyReviewService {
             // 浏览器会根据Content-Type和Content-Disposition决定如何显示
         }
         // try-with-resources会自动关闭inputStream和outputStream
+    }
+
+    /**
+     * 查询某指标点下的申请和文件
+     */
+    @Override
+    public ApplyAndDocs selectApplyAndDocsByNodeIdAndUserId(Long nodeId,Long userId) {
+        if(nodeId==null)throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);
+        return applyRepository.selectApplyAndDocsByNodeIdAndUserId(nodeId,userId);
+    }
+
+    /**
+     * 将审核状态改为未审核,并把原有的分数清空
+     * @param applyId
+     */
+    @Transactional
+    @Override
+    public void toReviewing(Long applyId) {
+        if(applyId==null)throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);
+        RecVerified recVerified = verifiedRepository.selectById(selectUserIdByApplyId(applyId));
+        if(Objects.equals(recVerified.getVerified(), RecVerified.VERIFIED)){
+            throw new BusinessException(Code.BUSINESS_IS_REVIEWED);
+        }
+        int reviewing = applyRepository.toReviewing(applyId);
+        if(reviewing==0)throw new BusinessException(Code.BUSINESS_SQL_FAIL_TO_UPDATE);
+        RecHistory history=RecHistory.builder()
+                .applyId(applyId)
+                .userId(UserIdHolder.getUserId())
+                .course(null)
+                .suggestion("将审核状态修改为未审核").build();
+        historyRepository.save(history);
+
+    }
+
+    /**
+     * 将裁定完的用户状态修改为未裁定
+     * @param studentId
+     */
+    @Transactional
+    @Override
+    public void toUnverified(Long studentId) {
+        RecVerified recVerified=verifiedRepository.selectById(studentId);
+        verifiedRepository.toUnverified(studentId);
+        verifiedHistoryRepository.save(RecVerifiedHistory.builder()
+                .studentId(recVerified.getId())
+                .userId(UserIdHolder.getUserId())
+                .comment(recVerified.getComment()).build());
     }
 
 }

@@ -6,9 +6,7 @@ import com.morgan.recommendationdemo01.POJO.VO.Result;
 import com.morgan.recommendationdemo01.POJO.node.TreeNode;
 import com.morgan.recommendationdemo01.component.exception.BusinessException;
 import com.morgan.recommendationdemo01.component.exception.Code;
-import com.morgan.recommendationdemo01.service.BasicDataService;
-import com.morgan.recommendationdemo01.service.RuleConfigService;
-import com.morgan.recommendationdemo01.service.UserManagerService;
+import com.morgan.recommendationdemo01.service.*;
 import com.morgan.recommendationdemo01.utils.UserIdHolder;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,6 +31,8 @@ public class CollegeAdminController {
     private final UserManagerService userManagerService;
     private final BasicDataService basicDataService;
     private final RuleConfigService ruleConfigService;
+    private final ApplyReviewService applyReviewService;
+    private final CourseService courseService;
 
     private void checkPermission(Long collegeId){
         Long collegeAdminCollege = userManagerService.selectCollegeIdByUserId(UserIdHolder.getUserId());
@@ -190,14 +190,6 @@ public class CollegeAdminController {
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,teachers);
     }
 
-    @Operation(summary = "查询某个学生的申请记录和材料")
-    @GetMapping("select-student-apply/{studentId}")
-    public Result selectStudentAndApply(@PathVariable Long studentId){
-        checkPermission(userManagerService.selectCollegeIdByUserId(studentId));
-
-        StudentForShowDTO studentForShowDTO=userManagerService.selectStudentById(studentId);
-        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,studentForShowDTO);
-    }
 
     @Operation(summary = "给大类添加指标点",
             description = "给大类添加指标点同时把指标点跟所有祖先节点的关系都记录")
@@ -297,10 +289,85 @@ public class CollegeAdminController {
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,majors);
     }
 
-//    @Operation(summary = "查询某个大类的所有学生")
-//    @GetMapping("find-students/{broadId}")
-//    public Result findStudents(@PathVariable Long broadId){
-//        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
-//
-//    }
+    @Operation(summary = "查询某个大类的所有学生")
+    @GetMapping("find-students/{broadId}")
+    public Result findStudents(@PathVariable Long broadId){
+        checkPermission(basicDataService.selectBroadByBroadId(broadId).getCollegeId());
+        List<StudentResp> students=userManagerService.findStudentsByBroadId(broadId);
+        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,students);
+    }
+
+    @Operation(summary = "查询某个学生的申请记录和材料")
+    @GetMapping("select-student-apply/{studentId}")
+    public Result selectStudentAndApply(@PathVariable Long studentId){
+        checkPermission(userManagerService.selectCollegeIdByUserId(studentId));
+
+        StudentForShowDTO studentForShowDTO=userManagerService.selectStudentById(studentId);
+        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,studentForShowDTO);
+    }
+
+    @Operation(summary = "查询指定学生的申请和申请的文件材料")
+    @GetMapping("find-apply-docs/{nodeId}/{userId}")
+    public Result findApplyAndDocs(@PathVariable Long nodeId,@PathVariable Long userId){
+        checkPermission(ruleConfigService.selectCollegeIdByNodeId(nodeId));
+        ApplyAndDocs applyAndDocs=applyReviewService.selectApplyAndDocsByNodeIdAndUserId(nodeId,userId);
+        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,applyAndDocs);
+    }
+
+    @Operation(summary = "修改节点(名字/最高得分/最大子项/描述")
+    @PostMapping("change-node")
+    public Result changeNode(@RequestBody NodeForShowDTO nodeForShowDTO){
+        if(nodeForShowDTO==null||
+                nodeForShowDTO.getName()==null||
+                nodeForShowDTO.getId()==null||
+                nodeForShowDTO.getMaxCount()==null||
+        nodeForShowDTO.getMaxCourse()==null)throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);
+        checkPermission(ruleConfigService.selectCollegeIdByNodeId(nodeForShowDTO.getId()));
+        ruleConfigService.changeNode(nodeForShowDTO);
+        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
+    }
+
+    @Operation(summary = "给学生申请打分")
+    @PostMapping("submit-apply")
+    public Result submitApply(@RequestBody ApplyScoreDTO applyScoreDTO){
+        if (applyScoreDTO==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        checkPermission(basicDataService.selectBroadByBroadId(
+                applyReviewService.selectBroadIdByApplyId(applyScoreDTO.getApplyId())).getCollegeId());
+        if(applyReviewService.isReviewed(applyScoreDTO.getApplyId())){throw new BusinessException(Code.BUSINESS_IS_REVIEWED);}
+        applyReviewService.changeApplyCourse(applyScoreDTO,UserIdHolder.getUserId());
+        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
+    }
+
+    @Operation(summary = "修改审核状态")
+    @PostMapping("change-status/{applyId}")
+    public Result changeStatus(@PathVariable Long applyId){
+        if (applyId==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        checkPermission(basicDataService.selectBroadByBroadId(
+                applyReviewService.selectBroadIdByApplyId(applyId)).getCollegeId());
+        if(!applyReviewService.isReviewed(applyId)){
+            return Result.error("当前可以直接评分,无需修改审核状态");
+        }
+        applyReviewService.toReviewing(applyId);
+        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
+    }
+
+    @Operation(summary = "修改终审状态")
+    @PostMapping("change-verified/{studentId}")
+    public Result changeVerified(@PathVariable Long studentId){
+        if(studentId==null) {throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        checkPermission(userManagerService.selectCollegeIdByUserId(studentId));
+
+        applyReviewService.toUnverified(studentId);
+        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
+    }
+
+    @Operation(summary = "进行终审裁定")
+    @PostMapping("final-score")
+    public Result finalScore(@RequestBody VerifiedReq verifiedReq){
+        if(verifiedReq==null||verifiedReq.getId()==null||verifiedReq.getScore()==null){
+            throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);}
+        checkPermission(userManagerService.selectCollegeIdByUserId(verifiedReq.getId()));
+        courseService.finalScore(verifiedReq);
+        return Result.success(Code.BUSINESS_SQL_UPDATE_SUCCESS);
+    }
 }

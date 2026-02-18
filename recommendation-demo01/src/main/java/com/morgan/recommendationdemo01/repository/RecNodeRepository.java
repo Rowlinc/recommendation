@@ -17,4 +17,6 @@ public interface RecNodeRepository extends CrudRepository<RecNode,Long> {
     int deleteNodeById(Long nodeId);
     @Query("select broad_id from rec_node where id=:#{#nodeId}")
     Long selectBroadIdById(Long nodeId);
+    @Query("select * from rec_node where id=:nodeId")
+    RecNode selectNodeById(Long nodeId);
 }

@@ -56,7 +56,7 @@ public class UserConverter {
                 .teaAdmCollegeId(user.getTeaAdmCollegeId()).build();
     }
 
-    public StudentForShowDTO userToStudentForShowDTO(RecUser user,Long broadId,List<AppAndDocs> applyAndDocs) {
+    public StudentForShowDTO userToStudentForShowDTO(RecUser user,Long broadId,List<ApplyAndDocs> applyAndDocs) {
         if (user==null) return null;
         return StudentForShowDTO.builder()
                 .id(user.getId())

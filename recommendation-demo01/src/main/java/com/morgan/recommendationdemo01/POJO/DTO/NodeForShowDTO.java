@@ -21,6 +21,4 @@ public class NodeForShowDTO {
     private Byte maxCount;
     private Long broadId;
     private String description;
-    @Schema(description = "键是祖先节点id,值是level")
-    private Map<Long,Byte> ancestors= new HashMap<>();
 }

@@ -34,4 +34,10 @@ public interface ApplyReviewService {
     RecDoc existDoc(Long docId);
 
     void openDoc(RecDoc doc, HttpServletResponse response) throws IOException;
+
+    ApplyAndDocs selectApplyAndDocsByNodeIdAndUserId(Long nodeId,Long userId);
+
+    void toReviewing(Long applyId);
+
+    void toUnverified(Long studentId);
 }

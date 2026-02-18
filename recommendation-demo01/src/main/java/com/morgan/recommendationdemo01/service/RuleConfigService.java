@@ -2,6 +2,7 @@ package com.morgan.recommendationdemo01.service;
 
 import com.morgan.recommendationdemo01.POJO.DTO.*;
 import com.morgan.recommendationdemo01.POJO.node.TreeNode;
+import org.w3c.dom.Node;
 
 import java.util.List;
 
@@ -25,4 +26,6 @@ public interface RuleConfigService {
     TreeNode getSonNodes(Long broadId,Long rootId);
 
     void deleteRulesByBroadId(Long broadId);
+
+    void changeNode(NodeForShowDTO nodeForShowDTO);
 }

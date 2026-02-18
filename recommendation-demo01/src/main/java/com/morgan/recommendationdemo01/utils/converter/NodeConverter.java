@@ -19,15 +19,4 @@ public class NodeConverter {
                 .description(insertNodeDTO.getDescription()).build();
     }
 
-    public NodeForShowDTO nodeToNodeForShow(RecNode node, Map<Long,Byte> ancestors){
-        if (node==null) return null;
-        return NodeForShowDTO.builder()
-                .id(node.getId())
-                .name(node.getName())
-                .maxCount(node.getMaxCount())
-                .maxCourse(node.getMaxCourse())
-                .broadId(node.getBroadId())
-                .description(node.getDescription())
-                .ancestors(ancestors).build();
-    }
 }

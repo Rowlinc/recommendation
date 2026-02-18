@@ -112,4 +112,12 @@ public class OpenController {
         applyReviewService.openDoc(doc,response);
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS);
     }
+
+    @Operation(summary = "查看学生信息及终审记录")
+    @GetMapping("find-student-all-message/{studentId}")
+    public Result findStudentAllMessage(@PathVariable Long studentId){
+        if(studentId==null)throw new BusinessException(Code.BUSINESS_SQL_LACK_DATA);
+        StudentResp student=userManagerService.findStudentAllMessageById(studentId);
+        return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,student);
+    }
 }

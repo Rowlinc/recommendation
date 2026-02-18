@@ -15,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "学生申请和该申请对应的所有文件")
-public class AppAndDocs {
+public class ApplyAndDocs {
     @Schema(description = "学生申请对象")
     @Builder.Default
     private ApplyForShowDTO apply=new ApplyForShowDTO();

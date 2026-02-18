@@ -32,5 +32,5 @@ public class StudentForShowDTO {
     private Long broadId;
     @Schema(description = "学生当前已经提交的申请和对应的材料")
     @Builder.Default
-    private List<AppAndDocs> applyAndDocs=new ArrayList<>();
+    private List<ApplyAndDocs> applyAndDocs=new ArrayList<>();
 }

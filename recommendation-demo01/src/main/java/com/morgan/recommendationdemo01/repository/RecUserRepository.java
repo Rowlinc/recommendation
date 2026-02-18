@@ -2,6 +2,7 @@ package com.morgan.recommendationdemo01.repository;
 
 import com.morgan.recommendationdemo01.POJO.DO.RecUser;
 import com.morgan.recommendationdemo01.POJO.DTO.ChangeTeacherDTO;
+import com.morgan.recommendationdemo01.POJO.DTO.StudentResp;
 import com.morgan.recommendationdemo01.POJO.DTO.TeacherDTO;
 import com.morgan.recommendationdemo01.POJO.DTO.TeacherForShowDTO;
 import com.morgan.recommendationdemo01.utils.extractor.TeacherDTOExtractor;
@@ -59,4 +60,22 @@ public interface RecUserRepository extends CrudRepository<RecUser,Long> {
     @Modifying
     @Query("update rec_user set name=:#{#changeTeacherDTO.name},account=:#{#changeTeacherDTO.account},phone=:#{#changeTeacherDTO.phone} where id=:#{#changeTeacherDTO.id}")
     int changeTeacher(ChangeTeacherDTO changeTeacherDTO);
+
+    @Query("""
+             select u.id as id, u.account as account,u.name as name,u.course as course,u.phone as phone,
+                    v.verified as verified,v.score as score,v.ranking as ranking,v.comment as comment
+             from rec_user_to_broad rutb join rec_user u on rutb.user_id=u.id
+             join rec_verified v on u.id=v.id
+             where rutb.broad_id=:broadId
+             """)
+    List<StudentResp> selectStudentsByBroadId(Long broadId);
+
+    @Query("""
+             select u.id as id, u.account as account,u.name as name,u.course as course,u.phone as phone,
+                    v.verified as verified,v.score as score,v.ranking as ranking,v.comment as comment
+             from rec_user u
+             join rec_verified v on u.id=v.id
+             where u.id=:studentId
+             """)
+    StudentResp selectStudentByStudentId(Long studentId);
 }
