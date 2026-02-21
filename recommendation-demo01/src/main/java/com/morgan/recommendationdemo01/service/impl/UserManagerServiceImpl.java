@@ -481,7 +481,7 @@ public class UserManagerServiceImpl implements UserManagerService {
     @Override
     public List<RootNodeDTO> selectRootNodeAndApplyByStudentId(Long studentId) {
         Long broadId = selectBroadIdsByUserId(studentId).getFirst();
-        return relaRepository.selectRootNodeAndApplyByBroadId(broadId);
+        return relaRepository.selectRootNodeAndApplyByBroadId(broadId,studentId);
     }
 
 //    @Override

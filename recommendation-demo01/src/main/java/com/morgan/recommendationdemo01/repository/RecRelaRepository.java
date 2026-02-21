@@ -38,8 +38,8 @@ public interface RecRelaRepository extends CrudRepository<RecRela,Long> {
                  a.node_id as node_id, a.course as apply_course, a.status as apply_status,a.reject_reason as reject_reason
              from rec_rela r join rec_node n on r.node_id=n.id and r.ancestor_id=0
              left join rec_rela r1 on r.node_id=r1.ancestor_id
-             left join rec_apply a on a.node_id=r1.node_id
+             left join rec_apply a on a.node_id=r1.node_id and a.user_id=:studentId
              where r.broad_id=:broadId"""
              ,resultSetExtractorClass = RootNodeAndApplyExtractor.class)
-    List<RootNodeDTO> selectRootNodeAndApplyByBroadId(Long broadId);
+    List<RootNodeDTO> selectRootNodeAndApplyByBroadId(Long broadId,Long studentId);
 }
