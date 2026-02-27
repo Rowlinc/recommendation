@@ -66,7 +66,6 @@ public class StudentController {
             description = "先获取第一级指标点,以及第一级指标点下所有的申请")
     @GetMapping("list-roots-and-applies")
     public Result listRootsAndApplies(){
-        System.out.println("获取一次");
         Long studentId=UserIdHolder.getUserId();
         List<RootNodeDTO> rootNodeDTOS = userManagerService.selectRootNodeAndApplyByStudentId(studentId);
         return Result.success(Code.BUSINESS_SQL_GET_SUCCESS,rootNodeDTOS);
